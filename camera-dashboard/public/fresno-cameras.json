@@ -1,0 +1,506 @@
+[
+  {
+    "route": "I-5",
+    "location": "Avenal",
+    "name": "FRE-5-AT RTE 269",
+    "slug": "fre5atrte269",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Rte_269.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5atrte269/fre5atrte269.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Coalinga",
+    "name": "FRE-5-S/O RTE 198",
+    "slug": "fre5sorte198",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Rte_198.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5sorte198/fre5sorte198.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Coalinga",
+    "name": "FRE-5-AT RTE 33/145 SEP",
+    "slug": "fre5atrte33145sep",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_SR_33_145_Sep.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5atrte33145sep/fre5atrte33145sep.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Cantua Creek",
+    "name": "FRE-5-AT RTE 33",
+    "slug": "fre5atrte33",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Rte_33.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5atrte33/fre5atrte33.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Cantua Creek",
+    "name": "FRE-5-AT KAMM AVE",
+    "slug": "fre5atkammave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Kamm_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5atkammave/fre5atkammave.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Firebaugh",
+    "name": "FRE-5-AT MANNING AVE",
+    "slug": "fre5atmanningave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Manning_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5atmanningave/fre5atmanningave.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Firebaugh",
+    "name": "FRE-5-N/O PANOCHE ROAD",
+    "slug": "fre5nopanocheroad",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Panoche.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5nopanocheroad/fre5nopanocheroad.jpg"
+  },
+  {
+    "route": "I-5",
+    "location": "Firebaugh",
+    "name": "FRE-5-SHIELDS AVE",
+    "slug": "fre5shieldsave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/5_Shields.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre5shieldsave/fre5shieldsave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT RTE 99 IC",
+    "slug": "fre41atrte99ic",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_RTE_99.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atrte99ic/fre41atrte99ic.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT TULARE AVE",
+    "slug": "fre41attulareave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Tulare.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41attulareave/fre41attulareave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-JNO RTE 180",
+    "slug": "fre41jnorte180",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_JNO_RTE_180.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41jnorte180/fre41jnorte180.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT MCKINLEY AVE",
+    "slug": "fre41atmckinleyave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Mckinley.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atmckinleyave/fre41atmckinleyave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT SHIELDS AVE",
+    "slug": "fre41atshieldsave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Shields.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atshieldsave/fre41atshieldsave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT ASHLAN AVE",
+    "slug": "fre41atashlanave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Ashlan.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atashlanave/fre41atashlanave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT BULLARD AVE",
+    "slug": "fre41atbullardave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Bullard.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atbullardave/fre41atbullardave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT HERNDON AVE",
+    "slug": "fre41atherndonave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Herndon.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atherndonave/fre41atherndonave.jpg"
+  },
+  {
+    "route": "SR-41",
+    "location": "Fresno",
+    "name": "FRE-41-AT FRIANT RD",
+    "slug": "fre41atfriantrd",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/41_Friant.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41atfriantrd/fre41atfriantrd.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Goshen",
+    "name": "TUL-99-JNO RTE 198",
+    "slug": "tul99jnorte198",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_JNO_RTE_198.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/tul99jnorte198/tul99jnorte198.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Kingsburg",
+    "name": "FRE-99-AT RTE 201",
+    "slug": "fre99atrte201",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_RTE_201.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atrte201/fre99atrte201.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Kingsburg",
+    "name": "FRE-99-S/O BETHEL AVE",
+    "slug": "fre99sobethelave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_SO_Bethel_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99sobethelave/fre99sobethelave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-N/O BETHEL AVE",
+    "slug": "fre99nobethelave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_NO_Bethel_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99nobethelave/fre99nobethelave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Selma",
+    "name": "FRE-99-S/O MT VIEW AVE",
+    "slug": "fre99somtviewave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_SO_Mt_View_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99somtviewave/fre99somtviewave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Selma",
+    "name": "FRE-99-N/O MT VIEW AVE",
+    "slug": "fre99nomtviewave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_NO_Mt_View_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99nomtviewave/fre99nomtviewave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Selma",
+    "name": "FRE-99-S/O MANNING AVE",
+    "slug": "fre99somanningave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_SO_Manning_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99somanningave/fre99somanningave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fowler",
+    "name": "FRE-99-N/O MANNING AVE",
+    "slug": "fre99nomanningave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_NO_Manning_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99nomanningave/fre99nomanningave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fowler",
+    "name": "FRE-99-S/O MERCED ST",
+    "slug": "fre99somercedst",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Merced_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99somercedst/fre99somercedst.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fowler",
+    "name": "FRE-99-AT CLOVIS AVE",
+    "slug": "fre99atclovisave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Clovis_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atclovisave/fre99atclovisave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT CHESTNUT AVE",
+    "slug": "fre99atchestnutave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Chestnut_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atchestnutave/fre99atchestnutave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT JENSEN AVE",
+    "slug": "fre99atjensenave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Jensen_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atjensenave/fre99atjensenave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT BELMONT AVE",
+    "slug": "fre99atbelmontave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Belmont_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atbelmontave/fre99atbelmontave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT CLINTON AVE",
+    "slug": "fre99atclintonave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Clinton_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atclintonave/fre99atclintonave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT SHIELDS AVE",
+    "slug": "fre99atshieldsave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Shields_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atshieldsave/fre99atshieldsave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT ASHLAN AVE",
+    "slug": "fre99atashlanave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Ashlan_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atashlanave/fre99atashlanave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT SHAW AVE",
+    "slug": "fre99atshawave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Shaw_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atshawave/fre99atshawave.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT VETERANS BLVD",
+    "slug": "fre99atveteransblvd",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Veterans_Blvd.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atveteransblvd/fre99atveteransblvd.jpg"
+  },
+  {
+    "route": "SR-99",
+    "location": "Fresno",
+    "name": "FRE-99-AT HERNDON AVE",
+    "slug": "fre99atherndonave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/99_Herndon_Ave.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre99atherndonave/fre99atherndonave.jpg"
+  },
+  {
+    "route": "SR-145",
+    "location": "Kerman",
+    "name": "FRE-145-AT JENSEN AVE",
+    "slug": "fre145atjensenave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/145_Jensen.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre145atjensenave/fre145atjensenave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Fresno",
+    "name": "FRE-168-AT FLORADORA AVE",
+    "slug": "fre168atfloradoraave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Floradora.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atfloradoraave/fre168atfloradoraave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Fresno",
+    "name": "FRE-168-AT SHIELDS AVE",
+    "slug": "fre168atshieldsave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Shields.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atshieldsave/fre168atshieldsave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Fresno",
+    "name": "FRE-168-AT ASHLAN AVE",
+    "slug": "fre168atashlanave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Ashlan.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atashlanave/fre168atashlanave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Fresno",
+    "name": "FRE-168-AT SHAW AVE",
+    "slug": "fre168atshawave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Shaw.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atshawave/fre168atshawave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Clovis",
+    "name": "FRE-168-AT BULLARD AVE",
+    "slug": "fre168atbullardave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Bullard.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atbullardave/fre168atbullardave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Clovis",
+    "name": "FRE-168-AT HERNDON AVE",
+    "slug": "fre168atherndonave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Herndon.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atherndonave/fre168atherndonave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Clovis",
+    "name": "FRE-168-AT FOWLER AVE",
+    "slug": "fre168atfowlerave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Fowler.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atfowlerave/fre168atfowlerave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Clovis",
+    "name": "FRE-168-AT TEMPERANCE AVE",
+    "slug": "fre168attemperanceave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Temperance.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168attemperanceave/fre168attemperanceave.jpg"
+  },
+  {
+    "route": "SR-168",
+    "location": "Prather",
+    "name": "FRE-168-AT PRATHER ROUNDABOUT",
+    "slug": "fre168atpratherroundabout",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/168_Prather.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre168atpratherroundabout/fre168atpratherroundabout.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT BRAWLEY AVE",
+    "slug": "fre180atbrawleyave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Brawley.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atbrawleyave/fre180atbrawleyave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-JWO RTE 99",
+    "slug": "fre180jworte99",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_JWO_Rte_99.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180jworte99/fre180jworte99.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-JEO RTE 99",
+    "slug": "fre180jeorte99",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_JEO_Rte_99.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180jeorte99/fre180jeorte99.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-JWO RTE 41",
+    "slug": "fre180jworte41",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_JWO_Rte_41.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180jworte41/fre180jworte41.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-JEO 1ST ST",
+    "slug": "fre180jeo1stst",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_1st_St.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180jeo1stst/fre180jeo1stst.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-WB 168 TO WB 180 RAMP",
+    "slug": "fre180wb168towb180ramp",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_WB168_WB180.stream.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180wb168towb180ramp/fre180wb168towb180ramp.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-JWO CEDAR AVE",
+    "slug": "fre180jwocedarave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_JWO_Cedar.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180jwocedarave/fre180jwocedarave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT RTE 168",
+    "slug": "fre180atrte168",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Rte_168.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atrte168/fre180atrte168.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT CHESTNUT AVE",
+    "slug": "fre180atchestnutave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Chestnut.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atchestnutave/fre180atchestnutave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT PEACH AVE",
+    "slug": "fre180atpeachave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Peach.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atpeachave/fre180atpeachave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT CLOVIS AVE",
+    "slug": "fre180atclovisave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Clovis.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atclovisave/fre180atclovisave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT FOWLER AVE",
+    "slug": "fre180atfowlerave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Fowler.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atfowlerave/fre180atfowlerave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Fresno",
+    "name": "FRE-180-AT TEMPERANCE AVE",
+    "slug": "fre180attemperanceave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Temperance.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180attemperanceave/fre180attemperanceave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Sanger",
+    "name": "FRE-180-AT ACADEMY AVE",
+    "slug": "fre180atacademyave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Academy.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atacademyave/fre180atacademyave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Sanger",
+    "name": "FRE-180-AT OLIVER AVE",
+    "slug": "fre180atoliverave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Oliver.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atoliverave/fre180atoliverave.jpg"
+  },
+  {
+    "route": "SR-180",
+    "location": "Sanger",
+    "name": "FRE-180-AT REED AVE",
+    "slug": "fre180atreedave",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/180_Reed.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre180atreedave/fre180atreedave.jpg"
+  },
+  {
+    "route": "SR-198",
+    "location": "Coalinga",
+    "name": "FRE-198-AT RTE 5",
+    "slug": "fre198atrte5",
+    "stream_url": "https://wzmedia.dot.ca.gov/D6/198_Rte_5.stream/playlist.m3u8",
+    "thumb_url": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre198atrte5/fre198atrte5.jpg"
+  }
+]

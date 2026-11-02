@@ -1,0 +1,81 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..db import get_db
+from ..models import Camera, utcnow
+from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn
+from ..security import Principal, get_principal, require_admin
+from ..services import cameras_out
+
+router = APIRouter(prefix="/cameras", tags=["cameras"])
+
+
+def _get(db: Session, camera_id: str) -> Camera:
+    c = db.get(Camera, camera_id)
+    if not c:
+        raise HTTPException(404, "Camera not found")
+    return c
+
+
+def _name_taken(db: Session, name: str, exclude_id: str | None = None) -> bool:
+    q = select(Camera.id).where(Camera.name == name)
+    if exclude_id:
+        q = q.where(Camera.id != exclude_id)
+    return db.scalar(q) is not None
+
+
+@router.get("", response_model=list[CameraOut])
+def list_cameras(active: bool | None = None, db: Session = Depends(get_db),
+                 _: Principal = Depends(get_principal)):
+    q = select(Camera).order_by(Camera.name)
+    if active is not None:
+        q = q.where(Camera.is_active.is_(active))
+    return cameras_out(db, list(db.scalars(q)))
+
+
+@router.get("/{camera_id}", response_model=CameraOut)
+def get_camera(camera_id: str, db: Session = Depends(get_db), _: Principal = Depends(get_principal)):
+    return cameras_out(db, [_get(db, camera_id)])[0]
+
+
+@router.post("", response_model=CameraOut, status_code=201)
+def create_camera(body: CameraIn, db: Session = Depends(get_db), _: Principal = Depends(require_admin)):
+    if _name_taken(db, body.name):
+        raise HTTPException(409, "A camera with that name already exists")
+    c = Camera(**body.model_dump())
+    db.add(c)
+    db.commit()
+    return cameras_out(db, [c])[0]
+
+
+@router.patch("/{camera_id}", response_model=CameraOut)
+def update_camera(camera_id: str, body: CameraPatch, db: Session = Depends(get_db),
+                  _: Principal = Depends(require_admin)):
+    c = _get(db, camera_id)
+    changes = body.model_dump(exclude_unset=True)
+    if "name" in changes and _name_taken(db, changes["name"], camera_id):
+        raise HTTPException(409, "A camera with that name already exists")
+    for k, v in changes.items():
+        setattr(c, k, v)
+    if changes.get("rtsp_url") or changes.get("is_active") is False:
+        c.last_error = None
+    db.commit()
+    return cameras_out(db, [c])[0]
+
+
+@router.delete("/{camera_id}", status_code=204)
+def delete_camera(camera_id: str, db: Session = Depends(get_db), _: Principal = Depends(require_admin)):
+    """Deletes the camera and all of its detections and alerts."""
+    db.delete(_get(db, camera_id))
+    db.commit()
+
+
+@router.post("/{camera_id}/status", status_code=204)
+def report_status(camera_id: str, body: CameraStatusIn, db: Session = Depends(get_db),
+                  _: Principal = Depends(get_principal)):
+    """Edge reports a capture failure (or recovery) that produced no detection."""
+    c = _get(db, camera_id)
+    c.last_seen_at = utcnow()
+    c.last_error = None if body.ok else (body.error or "capture failed")
+    db.commit()

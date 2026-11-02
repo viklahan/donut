@@ -1,0 +1,17 @@
+[Unit]
+Description=Donut Edge Analyzer (YOLO11n TensorRT)
+After=network-online.target donut-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jno
+WorkingDirectory=/home/jno/Donut
+EnvironmentFile=/home/jno/Donut/.env
+ExecStart=/home/jno/Donut/camera-edge/bin/python3 /home/jno/Donut/edge_analyzer.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+numpy==1.26.4
+opencv-python==4.13.0.92
+requests==2.31.0
+ultralytics==8.4.195
+# torch / torchvision / tensorrt: install the JetPack-matched wheels (see docs/jetson-setup.md)

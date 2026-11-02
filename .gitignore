@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# environments & deps
+*venv*/
+camera-edge/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output
+camera-dashboard/build/
+dashboard/dist/
+
+# runtime data
+thumbnails/
+training_frames/
+backups/
+*.log
+
+# models (large, regenerate with tools/export_engine.sh)
+*.engine
+*.onnx
+*.pt
+
+# local/tooling
+archive/
+camera-analytics-backup/
+jetsonUtilities/
+graphify-out/
+.playwright-mcp/
+.sixth/
+.claude/
+.admin-initial-password
