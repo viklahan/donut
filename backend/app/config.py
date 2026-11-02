@@ -35,6 +35,8 @@ class Settings:
     offline_after_sec: int = field(default_factory=lambda: int(os.getenv("DONUT_OFFLINE_AFTER_SEC", "300")))
     # Repeated yellow/red results on one camera fold into a single open alert within this window.
     alert_dedupe_min: int = field(default_factory=lambda: int(os.getenv("DONUT_ALERT_DEDUPE_MIN", "10")))
+    # go2rtc API for the live view (keep it on localhost; Donut fronts it with its own login).
+    live_relay_url: str = field(default_factory=lambda: os.getenv("DONUT_LIVE_RELAY", "http://127.0.0.1:1984"))
 
 
 @lru_cache

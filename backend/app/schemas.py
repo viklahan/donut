@@ -92,6 +92,12 @@ class StreamProbe(BaseModel):
     http_status: Optional[int] = None
     resolution: Optional[str] = None
     error: Optional[str] = None
+    # HLS only, read from the media playlist. A player can show nothing newer than the last
+    # closed segment, and RFC 8216 6.3.3 has players start 3 target durations from the end.
+    target_sec: Optional[int] = None
+    segment_sec: Optional[float] = None
+    delay_min_sec: Optional[float] = None
+    delay_typical_sec: Optional[int] = None
 
 
 class ThumbProbe(BaseModel):
@@ -111,6 +117,14 @@ class ProbeOut(BaseModel):
     checked_at: UtcDatetime
     stream: StreamProbe
     thumbnail: Optional[ThumbProbe] = None
+
+
+class LiveOffer(BaseModel):
+    sdp: str = Field(..., max_length=65536)
+
+
+class LiveAnswer(BaseModel):
+    sdp: str
 
 
 # ── detections ──────────────────────────────────────────────────────────────

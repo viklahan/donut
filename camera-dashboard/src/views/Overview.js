@@ -4,6 +4,7 @@ import { api } from '../api';
 import { ago, camSubtitle, camTitle, flow, health, mixFromReasoning, num } from '../util';
 import TrafficChart from '../components/TrafficChart';
 import ReviewCard from '../components/ReviewCard';
+import LiveView from '../components/LiveView';
 
 function busiestHour(series) {
   const pts = (series || []).filter(p => p.avg_vehicles != null);
@@ -144,7 +145,16 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
                   : <span className={`pill pill-${health(sel, now).tone}`}><span className="dot" />{health(sel, now).label}</span>}
               </div>
               <div className="hero-body">
-                {sel.latest_frame_url
+                {/^rtsps?:/i.test(sel.rtsp_url || '')
+                  ? <div className="hero-img hero-live">
+                      <LiveView key={sel.id} cameraId={sel.id} title={camTitle(sel)} />
+                      {sel.latest_frame_url && (
+                        <a className="hero-analyzed" href={sel.latest_frame_url} target="_blank" rel="noreferrer">
+                          <img src={sel.latest_frame_url} alt="" />
+                          <span>Last analyzed frame{sel.last_seen_at ? ` · ${ago(sel.last_seen_at, now)}` : ''}</span>
+                        </a>)}
+                    </div>
+                  : sel.latest_frame_url
                   ? <a href={sel.latest_frame_url} target="_blank" rel="noreferrer" className="hero-img">
                       <img src={sel.latest_frame_url} alt={`Latest annotated frame from ${camTitle(sel)}`} />
                     </a>

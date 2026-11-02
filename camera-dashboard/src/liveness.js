@@ -52,7 +52,16 @@ export function view(check) {
     thumbOk: t ? t.ok : null,
     thumbAge: t && t.ok ? fmtAge(t.age_sec) : null,
     thumbError: t && !t.ok ? t.error : null,
+    delay: s.ok && s.delay_min_sec != null
+      ? { min: s.delay_min_sec, typical: s.delay_typical_sec, target: s.target_sec } : null,
   };
+}
+
+/** '11–36 s behind live' from the playlist timing; null when the stream isn't HLS. */
+export function fmtDelay(d) {
+  if (!d) return null;
+  const min = Math.round(d.min);
+  return d.typical && d.typical > min ? `${min}–${d.typical} s behind live` : `at least ${min} s behind live`;
 }
 
 /** Median and p90 of the responding streams' latencies. */

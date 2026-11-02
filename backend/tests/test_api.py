@@ -183,3 +183,23 @@ def test_probe_endpoints(user, client):
         assert user.get(f"{API}/cameras/nope/probe").status_code == 404
     finally:
         probe._transport = None
+
+
+def test_live_endpoint(user, client):
+    import httpx
+    from app import live
+    user.post(f"{API}/auth/login", json={"email": "ops@example.com", "password": "correct horse"})
+    hls = user.post(f"{API}/cameras", json={"name": "cam-live-hls", "rtsp_url": "https://x/live.m3u8"}).json()
+    rtsp = user.post(f"{API}/cameras", json={"name": "cam-live-rtsp", "rtsp_url": "rtsp://10.0.0.9/s"}).json()
+    offer = {"sdp": "v=0\r\n"}
+    assert user.post(f"{API}/cameras/nope/live", json=offer).status_code == 404
+    assert user.post(f"{API}/cameras/{hls['id']}/live", json=offer).status_code == 409
+    live._transport = httpx.MockTransport(lambda req: httpx.Response(200, text="v=0\r\nanswer"))
+    try:
+        r = user.post(f"{API}/cameras/{rtsp['id']}/live", json=offer)
+        assert r.status_code == 200 and r.json()["sdp"].startswith("v=0"), r.text
+        user.post(f"{API}/auth/logout")
+        assert user.post(f"{API}/cameras/{rtsp['id']}/live", json=offer).status_code == 401
+    finally:
+        live._transport = None
+        user.post(f"{API}/auth/login", json={"email": "ops@example.com", "password": "correct horse"})

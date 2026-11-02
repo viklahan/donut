@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Camera, CameraOff, Check, ChevronDown, Copy, Plus, RefreshCw } from 'lucide-react';
 import { camTitle, ago } from '../util';
-import { fmtMs, statusOf, view } from '../liveness';
+import { fmtDelay, fmtMs, statusOf, view } from '../liveness';
 
 /** Dot + label; `pill` adds the soft fill used inside the preview panel. */
 export function StatusLabel({ k, pill = false }) {
@@ -89,6 +89,8 @@ export default function CameraRow({ cam, added, check, open, onToggle, onRefresh
   const details = [
     ['Route', cam.route], ['Location', cam.location || '—'], ['Stream type', v.kind || 'HLS'],
     ['Resolution', v.resolution || (v.checkedAt ? 'Not reported' : '—')],
+    ['Video delay', checking ? 'Probing…' : fmtDelay(v.delay) || (v.checkedAt ? 'Not reported' : '—'),
+      v.delay ? 'tone-warn' : ''],
     ['Response time', response, v.streamError ? 'tone-bad' : v.key === 'stale' && v.latencyMs > 2000 ? 'tone-warn' : ''],
     ['Last checked', checking ? 'In progress' : v.checkedAt ? ago(v.checkedAt, now) : 'Never'],
   ];

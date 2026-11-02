@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import Cameras from './Cameras';
 import { api } from '../api';
 
@@ -41,8 +41,8 @@ test('Refresh check shows the API verdict, reason and details', async () => {
   setup();
   fireEvent.click(await screen.findByRole('button', { name: /I-5 at Rte 269/, expanded: false }));
   const region = screen.getByRole('region', { name: 'Preview of I-5 at Rte 269' });
-  await act(async () => { fireEvent.click(within(region).getByRole('button', { name: /Refresh check/ })); });
-  await waitFor(() => expect(within(region).getByText('Stream is responding and the snapshot is current.')).toBeInTheDocument());
+  fireEvent.click(within(region).getByRole('button', { name: /Refresh check/ }));
+  expect(await within(region).findByText('Stream is responding and the snapshot is current.')).toBeInTheDocument();
   expect(within(region).getByText('261 ms')).toBeInTheDocument();
   expect(within(region).getByText('1920x1080')).toBeInTheDocument();
   expect(within(region).getByAltText('Latest still from I-5 at Rte 269')).toBeInTheDocument();
@@ -52,8 +52,8 @@ test('Refresh check shows the API verdict, reason and details', async () => {
 test('Check all probes every camera; an offline one warns before Add', async () => {
   setup();
   await screen.findByRole('button', { name: /I-5 at Rte 269/, expanded: false });
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Check all/ })); });
-  await waitFor(() => expect(screen.getByText(/Last full check/)).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: /Check all/ }));
+  expect(await screen.findByText(/Last full check/)).toBeInTheDocument();
   expect(api.mock.calls.filter(([p]) => p === '/cameras/probe')).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: /SR-99 at Shields Ave/, expanded: false }));
   const region = screen.getByRole('region', { name: 'Preview of SR-99 at Shields Ave' });

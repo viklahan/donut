@@ -36,3 +36,7 @@ graphify-out/
 .sixth/
 .claude/
 .admin-initial-password
+
+# live view relay binary (download: go2rtc v1.9.15 linux_arm64)
+tools/go2rtc/go2rtc
+tools/go2rtc/*.log

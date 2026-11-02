@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Camera, utcnow
+from .. import live as relay
 from .. import probe as prober
-from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn, ProbeIn, ProbeOut
+from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn, LiveAnswer, LiveOffer, ProbeIn, ProbeOut
 from ..security import Principal, get_principal, require_admin
 from ..services import cameras_out
 
@@ -46,6 +47,17 @@ async def probe_camera(camera_id: str, refresh: bool = False, db: Session = Depe
                        _: Principal = Depends(require_admin)):
     """Same check for an already registered camera's stream."""
     return await prober.probe(_get(db, camera_id).rtsp_url, None, refresh)
+
+
+@router.post("/{camera_id}/live", response_model=LiveAnswer)
+async def live_view(camera_id: str, body: LiveOffer, db: Session = Depends(get_db),
+                    _: Principal = Depends(get_principal)):
+    """Exchange a WebRTC offer for the camera's live stream (RTSP cameras only)."""
+    c = _get(db, camera_id)
+    try:
+        return LiveAnswer(sdp=await relay.answer(c.id, c.rtsp_url, body.sdp))
+    except relay.LiveError as e:
+        raise HTTPException(e.status, str(e)) from e
 
 
 @router.get("/{camera_id}", response_model=CameraOut)

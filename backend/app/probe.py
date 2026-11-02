@@ -32,6 +32,8 @@ _transport: Optional[httpx.AsyncBaseTransport] = None  # tests swap in a MockTra
 _cache: dict[tuple[str, Optional[str]], tuple[float, ProbeOut]] = {}
 _sem: Optional[asyncio.Semaphore] = None
 _RES = re.compile(r"RESOLUTION=(\d+x\d+)")
+_TARGET = re.compile(r"#EXT-X-TARGETDURATION:(\d+)")
+_EXTINF = re.compile(r"#EXTINF:([\d.]+)")
 
 
 class ProbeError(Exception):
@@ -68,6 +70,16 @@ async def _read(r: httpx.Response, cap: int) -> bytes:
         if len(buf) >= cap:
             break
     return bytes(buf[:cap])
+
+
+def hls_timing(media_playlist: str) -> dict:
+    """Delay a viewer must accept on this HLS stream, from the playlist alone."""
+    t = _TARGET.search(media_playlist)
+    segs = [float(x) for x in _EXTINF.findall(media_playlist)]
+    target = int(t.group(1)) if t else None
+    last = round(segs[-1], 1) if segs else None
+    return {"target_sec": target, "segment_sec": last, "delay_min_sec": last,
+            "delay_typical_sec": 3 * target if target else None}
 
 
 # ── stream ──────────────────────────────────────────────────────────────────
@@ -113,7 +125,8 @@ async def _probe_http(client: httpx.AsyncClient, url: str) -> StreamProbe:
             raise ProbeError("playlist has no segments")
         if "#EXT-X-ENDLIST" in body:
             raise ProbeError("playlist has ended (not a live stream)")
-        return StreamProbe(ok=True, kind="hls", latency_ms=_ms(t0), http_status=status, resolution=res)
+        return StreamProbe(ok=True, kind="hls", latency_ms=_ms(t0), http_status=status, resolution=res,
+                           **hls_timing(body))
     except Exception as e:  # noqa: BLE001 - every failure is a probe result, not a 500
         return StreamProbe(ok=False, kind=kind, latency_ms=_ms(t0), error=_err(e))
 
