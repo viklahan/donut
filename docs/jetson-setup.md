@@ -8,18 +8,18 @@
 
 This continues an existing project. The cloud backend is **already built and working**:
 
-- **Backend API:** FastAPI on Jetson at `http://192.168.50.204:8000`
+- **Backend API:** FastAPI on Jetson at `http://<JETSON_IP>:8000`
 - **Database:** PostgreSQL 18 (`camera_analytics`, user `analytics_user`)
 - **Existing endpoints:** `/health`, `/cameras`, `/detections` (POST accepts JSON body), `/alerts`, `/stats` — all require `X-API-Key` header except `/health`
 - **Admin API key:** `<DEVICE_API_KEY>`
-- **Test camera ID:** `b461eff4-92db-40b9-8f3c-adf572616afb` (CA DOT traffic cam)
+- **Test camera ID:** `<CAMERA_ID>` (CA DOT traffic cam)
 
 **The job on the Jetson:** replace the old cloud analyzer (which called the paid Anthropic API) with a **local model running on the Jetson GPU**, then POST detections to the same `/detections` endpoint. No code change needed on the backend.
 
 The `/detections` endpoint expects this JSON body:
 ```json
 {
-  "camera_id": "b461eff4-92db-40b9-8f3c-adf572616afb",
+  "camera_id": "<CAMERA_ID>",
   "alert_level": "green|yellow|red",
   "reasoning": "text description",
   "processing_time_ms": 1234,
@@ -182,9 +182,9 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("edge")
 
 # ── config ──────────────────────────────────────────
-API = "http://192.168.50.204:8000"
+API = "http://<JETSON_IP>:8000"
 API_KEY = "<DEVICE_API_KEY>"
-CAMERA_ID = "b461eff4-92db-40b9-8f3c-adf572616afb"
+CAMERA_ID = "<CAMERA_ID>"
 RTSP = "https://wzmedia.dot.ca.gov/D6/5_Manning_Ave.stream/playlist.m3u8"
 INTERVAL = 60          # seconds between captures
 MODEL_PATH = "yolo11n.engine"   # use .pt if TensorRT export not done
@@ -331,7 +331,7 @@ The edge box can handle several cameras. Two approaches:
 
 To register a new camera from the Jetson:
 ```bash
-curl -X POST "http://192.168.50.204:8000/cameras?name=site2_entrance&rtsp_url=rtsp://CAMERA_IP/stream&location=Site2" \
+curl -X POST "http://<JETSON_IP>:8000/cameras?name=site2_entrance&rtsp_url=rtsp://CAMERA_IP/stream&location=Site2" \
   -H "X-API-Key: <DEVICE_API_KEY>"
 ```
 Copy the returned `id` into a new analyzer instance.

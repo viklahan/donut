@@ -1,0 +1,64 @@
+Redesign the "Caltrans cameras, Fresno County" section of the Cameras page in
+Donut, a traffic-camera analytics dashboard (React, light theme, calm and
+utilitarian, no decoration). Goal: let the user see if a camera is live or dead
+BEFORE adding it.
+
+CURRENT STATE
+- The page has three stacked cards: "Your cameras" (registered cameras with a
+  status dot, Monitor toggle, edit and delete), "Add a camera by URL" (form), and
+  "Caltrans cameras, Fresno County", which is a plain list of ~60 rows
+  (camera name · location, with an "Add" button on the right) plus a
+  "Route" dropdown filter (I-5, SR-99, SR-41, SR-180…).
+- Each catalog entry has: name (e.g. "FRE-5-AT RTE 269"), route, location
+  (e.g. "Avenal"), an HLS stream URL, and a still-image thumbnail URL
+  (a JPEG that Caltrans refreshes every minute or two when the camera is working).
+
+WHAT TO DESIGN
+1. Expandable catalog rows. Each row gets a chevron/disclosure control. Expanding
+   reveals a preview panel inline (accordion, one or many open at once) with:
+   - Thumbnail (16:9, ~320px wide on desktop, full width on mobile), with a
+     "captured X min ago" timestamp overlaid or beneath it.
+   - A liveness verdict as a badge + one-line explanation:
+       Live          (image fresh < 10 min AND stream responds)
+       Stale         (image older than ~30 min, or stream slow)
+       Offline       (image missing or placeholder "camera unavailable", stream errors)
+       Checking…     (probe in progress, use a skeleton thumbnail)
+   - Details list: route, location, stream type (HLS), resolution if known,
+     response time of the stream probe (e.g. "412 ms"), last checked time,
+     and the stream URL in monospace with a copy button.
+   - Actions: "Refresh check" (secondary), "Add camera" (primary). If the camera
+     is Offline, keep Add enabled but show a gentle warning ("This camera isn't
+     responding right now — add anyway?").
+2. A small status dot on the collapsed row too (green/amber/red/grey) so
+   users can scan the list without expanding every row. Show "Not checked"
+   grey until it's checked.
+3. Header controls for the card: existing Route filter, plus a status filter
+   (All / Live / Stale / Offline) and a "Check all" button with progress
+   ("Checking 12 of 63…").
+4. Apply the same expandable preview to the "Your cameras" list for consistency
+   (thumbnail = last analyzed frame, plus existing detections/24h and last frame
+   time), but this is secondary, so show it as a variant.
+
+STATES TO SHOW
+Collapsed list; one row expanded per verdict (Live, Stale, Offline, Checking);
+thumbnail failed to load (broken-image fallback with the camera icon); empty
+filter result; mobile (375px) layout where the preview stacks vertically.
+
+DESIGN SYSTEM (match exactly)
+- Background #F4F5F7, cards #FFFFFF, border #E3E6EB, radius 14px (10px small),
+  shadow 0 1px 2px rgba(16,24,40,.06).
+- Text #101828, secondary #3A4556, muted #546072.
+- Accent #1F4FD1 (soft #EEF2FD).
+- Good #127A47 / soft #E7F4EC; Warn #A15C00 / soft #FDF1DC;
+  Bad #B93E0A / soft #FBE9E1; Idle grey #8A94A3.
+- Icons: lucide-react (ChevronDown, RefreshCw, Plus, Copy, CameraOff, Circle).
+- Buttons: .btn (secondary), .btn-primary, .btn-sm; status uses a small dot plus a text
+  label (never color alone).
+
+ACCESSIBILITY
+Disclosure uses a button with aria-expanded; verdicts are announced as text;
+keyboard reachable; WCAG AA contrast; thumbnails have alt text with camera name.
+
+DELIVERABLE
+High-fidelity desktop (1280px) and mobile (375px) screens for the states above,
+with component specs for the expandable row and the liveness badge.

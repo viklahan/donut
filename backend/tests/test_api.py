@@ -163,3 +163,23 @@ def test_review_flow_and_stale_alerts(user):
 def test_logout(user):
     assert user.post(f"{API}/auth/logout").status_code == 204
     assert user.get(f"{API}/auth/me").status_code == 401
+
+
+def test_probe_endpoints(user, client):
+    import httpx
+    from app import probe
+    probe._cache.clear()
+    user.post(f"{API}/auth/login", json={"email": "ops@example.com", "password": "correct horse"})  # after test_logout
+    probe._transport = httpx.MockTransport(lambda req: httpx.Response(
+        200, text="#EXTM3U\n#EXTINF:5,\na.ts\n", headers={"content-type": "application/vnd.apple.mpegurl"}))
+    try:
+        r = user.post(f"{API}/cameras/probe", json={"stream_url": "https://x/p.m3u8"})
+        assert r.status_code == 200, r.text
+        assert r.json()["verdict"] == "live" and r.json()["checked_at"].endswith("Z")
+        assert client.post(f"{API}/cameras/probe", json={"stream_url": "https://x/p.m3u8"},
+                           headers=dev()).status_code == 403
+        cam = user.post(f"{API}/cameras", json={"name": "cam-probe", "rtsp_url": "https://x/p.m3u8"}).json()
+        assert user.get(f"{API}/cameras/{cam['id']}/probe").json()["stream"]["kind"] == "hls"
+        assert user.get(f"{API}/cameras/nope/probe").status_code == 404
+    finally:
+        probe._transport = None

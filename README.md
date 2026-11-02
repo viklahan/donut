@@ -48,6 +48,7 @@ Interactive docs: `http://<host>:8000/api/docs`
 | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | session auth |
 | `GET/POST /cameras`, `GET/PATCH/DELETE /cameras/{id}` | `status` = online / offline / error / inactive |
 | `POST /cameras/{id}/status` | edge reports capture failures |
+| `POST /cameras/probe`, `GET /cameras/{id}/probe` | liveness check before/after adding: `{stream_url, thumb_url?, refresh?}` → `verdict` live / stale / offline + stream & snapshot details (cached 30 s) |
 | `GET/POST /detections`, `PATCH /detections/{id}` | filters `flagged`, `reviewed`, `hours`; PATCH `confirmed` / `is_false_alarm` / `corrected_objects` (each marks it reviewed) |
 | `GET /alerts`, `POST /alerts/{id}/acknowledge`, `POST /alerts/{id}/resolve` | repeats within 10 min fold into one alert (`occurrences`) |
 | `POST /alerts/resolve-stale` | `{older_than_hours}`: close alerts that haven't fired again since |

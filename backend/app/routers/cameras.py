@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Camera, utcnow
-from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn
+from .. import probe as prober
+from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn, ProbeIn, ProbeOut
 from ..security import Principal, get_principal, require_admin
 from ..services import cameras_out
 
@@ -32,6 +33,19 @@ def list_cameras(active: bool | None = None, db: Session = Depends(get_db),
     if active is not None:
         q = q.where(Camera.is_active.is_(active))
     return cameras_out(db, list(db.scalars(q)))
+
+
+@router.post("/probe", response_model=ProbeOut)
+async def probe_candidate(body: ProbeIn, _: Principal = Depends(require_admin)):
+    """Check whether a stream (and optional snapshot URL) is live before adding it."""
+    return await prober.probe(body.stream_url, body.thumb_url, body.refresh)
+
+
+@router.get("/{camera_id}/probe", response_model=ProbeOut)
+async def probe_camera(camera_id: str, refresh: bool = False, db: Session = Depends(get_db),
+                       _: Principal = Depends(require_admin)):
+    """Same check for an already registered camera's stream."""
+    return await prober.probe(_get(db, camera_id).rtsp_url, None, refresh)
 
 
 @router.get("/{camera_id}", response_model=CameraOut)

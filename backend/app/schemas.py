@@ -78,6 +78,41 @@ class CameraStatusIn(BaseModel):
     error: Optional[str] = Field(None, max_length=500)
 
 
+class ProbeIn(BaseModel):
+    """A candidate camera to check before it is added."""
+    stream_url: str = Field(min_length=4, max_length=1000)
+    thumb_url: Optional[str] = Field(None, max_length=1000)
+    refresh: bool = False  # bypass the short result cache
+
+
+class StreamProbe(BaseModel):
+    ok: bool
+    kind: Literal["hls", "http", "rtsp", "unknown"]
+    latency_ms: Optional[int] = None
+    http_status: Optional[int] = None
+    resolution: Optional[str] = None
+    error: Optional[str] = None
+
+
+class ThumbProbe(BaseModel):
+    ok: bool
+    latency_ms: Optional[int] = None
+    http_status: Optional[int] = None
+    content_type: Optional[str] = None
+    bytes: Optional[int] = None
+    last_modified: Optional[UtcDatetime] = None
+    age_sec: Optional[int] = None
+    error: Optional[str] = None
+
+
+class ProbeOut(BaseModel):
+    verdict: Literal["live", "stale", "offline"]
+    reason: str
+    checked_at: UtcDatetime
+    stream: StreamProbe
+    thumbnail: Optional[ThumbProbe] = None
+
+
 # ── detections ──────────────────────────────────────────────────────────────
 
 class DetectionIn(BaseModel):
