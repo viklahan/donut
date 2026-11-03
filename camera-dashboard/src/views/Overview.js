@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { VideoOff } from 'lucide-react';
 import { api } from '../api';
 import { ago, camSubtitle, camTitle, flow, health, mixFromReasoning, num } from '../util';
+import { view } from '../liveness';
 import TrafficChart from '../components/TrafficChart';
 import ReviewCard from '../components/ReviewCard';
 import LiveView from '../components/LiveView';
+import { HlsPanel, SignalPanel } from '../components/Telemetry';
 
 function busiestHour(series) {
   const pts = (series || []).filter(p => p.avg_vehicles != null);
@@ -25,18 +27,34 @@ function headline(cams, settings) {
   return `${live.length} of ${watched.length} cameras live. ${traffic}`.trim();
 }
 
+/** How a camera's stream can be watched: rtsp plays live over WebRTC; HLS is delayed by its segments. */
+export const sourceKind = (cam) => {
+  const u = cam?.rtsp_url || '';
+  if (/^rtsps?:/i.test(u)) return 'rtsp';
+  if (/\.m3u8(\?|$)/i.test(u)) return 'hls';
+  return 'other';
+};
+
+/** Live cameras first, then RTSP before HLS (they're the ones that play live), then by name. */
+function order(cameras) {
+  const rank = { online: 0, offline: 1, error: 2, inactive: 3 };
+  const src = { rtsp: 0, hls: 1, other: 2 };
+  return [...cameras].sort((a, b) => rank[a.status] - rank[b.status]
+    || src[sourceKind(a)] - src[sourceKind(b)] || camTitle(a).localeCompare(camTitle(b)));
+}
+
 export default function Overview({ cameras, stats, settings, now, run, triggerNow, reviewTotal, refresh }) {
   const [selId, setSelId] = useState(null);
   const [allSeries, setAllSeries] = useState(null);
   const [camSeries, setCamSeries] = useState(null);
   const [latest, setLatest] = useState(null);
   const [queue, setQueue] = useState([]);
+  const [signal, setSignal] = useState(null);
+  const [hls, setHls] = useState(null); // { id, delay }
 
-  const ordered = useMemo(() => {
-    const rank = { online: 0, offline: 1, error: 2, inactive: 3 };
-    return [...cameras].sort((a, b) => rank[a.status] - rank[b.status] || camTitle(a).localeCompare(camTitle(b)));
-  }, [cameras]);
+  const ordered = useMemo(() => order(cameras), [cameras]);
   const sel = cameras.find(c => c.id === selId) || ordered[0];
+  const kind = sourceKind(sel);
 
   // whole-site series for the "busiest hour" KPI
   useEffect(() => {
@@ -48,6 +66,16 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
     run(() => api(`/stats/series?hours=24&bucket_min=60&camera_id=${sel.id}`)).then(s => s && setCamSeries(s));
     run(() => api(`/detections?camera_id=${sel.id}&limit=1`)).then(p => p && setLatest(p.detections[0] || null));
   }, [run, sel?.id, sel?.last_seen_at]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // HLS delay comes from the source's own playlist (admin-only probe; others just see the explanation)
+  useEffect(() => {
+    if (!sel || kind !== 'hls') return undefined;
+    let gone = false;
+    api(`/cameras/${sel.id}/probe`)
+      .then(p => { if (!gone) setHls({ id: sel.id, delay: view({ state: 'done', probe: p }).delay }); })
+      .catch(() => {});
+    return () => { gone = true; };
+  }, [sel?.id, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     run(() => api('/detections?flagged=true&reviewed=false&hours=24&limit=3')).then(p => p && setQueue(p.detections));
@@ -61,6 +89,7 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
   const selFlow = flow(sel?.status === 'online' ? sel.latest_vehicle_count : null, settings);
   const latestForSel = latest && latest.camera_id === sel?.id ? latest : null;
   const mix = mixFromReasoning(latestForSel?.reasoning);
+  const selHealth = health(sel, now);
 
   return (
     <div className="stack">
@@ -74,6 +103,89 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
           <button className="btn btn-primary" onClick={triggerNow} disabled={settings?.paused}>Analyze now</button>
         </div>
       </div>
+
+      {!cameras.length && <p className="card empty">No cameras yet. <a href="#/cameras">Add one</a>.</p>}
+
+      {sel && (
+        <section className="card stage" aria-labelledby="sel-h">
+          <div className="stage-head">
+            <div>
+              <h2 id="sel-h">{camTitle(sel)}</h2>
+              <p className="muted">
+                {camSubtitle(sel)}{sel.last_seen_at ? ` · analyzed ${ago(sel.last_seen_at, now)}` : ''}
+              </p>
+            </div>
+            {sel.status === 'online'
+              ? <span className={`pill pill-${selFlow.key}`}><span className="dot" />{selFlow.label}</span>
+              : <span className={`pill pill-${selHealth.tone}`}><span className="dot" />{selHealth.label}</span>}
+          </div>
+
+          <div className="stage-body">
+            <div className="stage-video">
+              {kind === 'rtsp'
+                ? <LiveView key={sel.id} cameraId={sel.id} title={camTitle(sel)} onSignal={setSignal} />
+                : sel.latest_frame_url
+                ? <a href={sel.latest_frame_url} target="_blank" rel="noreferrer" className="stage-still">
+                    <img src={sel.latest_frame_url} alt={`Latest analyzed frame from ${camTitle(sel)}`} />
+                    <span className="still-chip">Analyzed frame · {ago(sel.last_seen_at, now)}</span>
+                  </a>
+                : <div className="stage-off">
+                    <VideoOff size={28} aria-hidden="true" />
+                    <span>{sel.status === 'error' ? sel.last_error : 'No frame yet'}</span>
+                    <a href="#/cameras">Check the stream settings</a>
+                  </div>}
+            </div>
+
+            <aside className="stage-side">
+              {kind === 'rtsp' && <SignalPanel signal={signal} />}
+              {kind === 'hls' && <HlsPanel delay={hls?.id === sel.id ? hls.delay : null} />}
+
+              <section className="tele" aria-labelledby="scene-h">
+                <div className="tele-head"><h3 id="scene-h">Scene</h3>
+                  <span className="tele-state">YOLO · every {settings?.interval_sec ?? '—'} s</span></div>
+                <dl className="tele-grid tele-grid-lg">
+                  <div><dt>In frame</dt><dd>{sel.status === 'online' ? sel.latest_vehicle_count ?? '—' : '—'}</dd></div>
+                  <div><dt>24 h peak</dt><dd>{camPeak || '—'}</dd></div>
+                  <div><dt>Detections 24 h</dt><dd>{num(sel.detection_count_24h)}</dd></div>
+                  <div><dt>Open alerts</dt><dd className={sel.open_alerts ? 'tone-bad' : ''}>{num(sel.open_alerts)}</dd></div>
+                </dl>
+                {mix.length > 0 && (
+                  <div className="chips">{mix.map(m => <span key={m.label} className="chip">{m.n} {m.label}</span>)}</div>
+                )}
+                {kind === 'rtsp' && sel.latest_frame_url && (
+                  <a className="tele-frame" href={sel.latest_frame_url} target="_blank" rel="noreferrer">
+                    <img src={sel.latest_frame_url} alt="" />
+                    <span>Last analyzed frame<br /><span className="muted">{ago(sel.last_seen_at, now)}</span></span>
+                  </a>
+                )}
+              </section>
+            </aside>
+          </div>
+
+          <nav className="strip" aria-label="Cameras">
+            {ordered.map(c => {
+              const h = health(c, now);
+              const on = c.id === sel.id;
+              const k = sourceKind(c);
+              return (
+                <button key={c.id} className={`strip-cam ${on ? 'on' : ''}`} aria-pressed={on}
+                        onClick={() => { setSelId(c.id); setSignal(null); }}>
+                  {c.latest_frame_url && c.status !== 'error'
+                    ? <img src={c.latest_frame_url} alt="" />
+                    : <span className="strip-off" aria-hidden="true"><VideoOff size={16} /></span>}
+                  <span className="strip-text">
+                    <span className="strip-name">{camTitle(c)}</span>
+                    <span className={`strip-meta tone-${h.tone}`}>
+                      <span className={`dot dot-${h.tone}`} />{h.label}
+                      <span className="strip-src">{k === 'rtsp' ? 'LIVE' : k === 'hls' ? 'HLS' : ''}</span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+      )}
 
       <section aria-label="Today at a glance" className="kpis">
         <div className="card kpi">
@@ -99,108 +211,25 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
         </a>
       </section>
 
-      <div className="split">
-        <section className="card cam-list" aria-labelledby="cams-h">
-          <div className="cam-list-head">
-            <h2 id="cams-h">Cameras</h2>
-            <span className="muted">{cameras.length}</span>
-          </div>
-          {!cameras.length && <p className="empty">No cameras yet. <a href="#/cameras">Add one</a>.</p>}
-          <ul>
-            {ordered.map(c => {
-              const h = health(c, now);
-              const on = c.id === sel?.id;
-              return (
-                <li key={c.id}>
-                  <button className={`cam-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setSelId(c.id)}>
-                    {c.latest_frame_url && c.status !== 'error'
-                      ? <img src={c.latest_frame_url} alt="" className="cam-thumb" />
-                      : <span className="cam-thumb cam-thumb-off" aria-hidden="true"><VideoOff size={18} /></span>}
-                    <span className="cam-row-text">
-                      <span className="cam-row-name">{camTitle(c)}</span>
-                      <span className={`cam-row-status tone-${h.tone}`}>{h.label}</span>
-                    </span>
-                    <span className="cam-row-count" title="Vehicles in the latest frame">
-                      {c.status === 'online' ? c.latest_vehicle_count ?? '—' : '—'}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+      <TrafficChart cameraId={sel?.id} heavy={settings?.heavy_traffic_min} run={run} />
 
-        <div className="stack split-main">
-          {sel && (
-            <section className="card hero" aria-labelledby="sel-h">
-              <div className="hero-head">
-                <div>
-                  <h2 id="sel-h">{camTitle(sel)}</h2>
-                  <p className="muted">
-                    {camSubtitle(sel)}{sel.last_seen_at ? ` · last frame ${ago(sel.last_seen_at, now)}` : ''}
-                  </p>
-                </div>
-                {sel.status === 'online'
-                  ? <span className={`pill pill-${selFlow.key}`}><span className="dot" />{selFlow.label}</span>
-                  : <span className={`pill pill-${health(sel, now).tone}`}><span className="dot" />{health(sel, now).label}</span>}
-              </div>
-              <div className="hero-body">
-                {/^rtsps?:/i.test(sel.rtsp_url || '')
-                  ? <div className="hero-img hero-live">
-                      <LiveView key={sel.id} cameraId={sel.id} title={camTitle(sel)} />
-                      {sel.latest_frame_url && (
-                        <a className="hero-analyzed" href={sel.latest_frame_url} target="_blank" rel="noreferrer">
-                          <img src={sel.latest_frame_url} alt="" />
-                          <span>Last analyzed frame{sel.last_seen_at ? ` · ${ago(sel.last_seen_at, now)}` : ''}</span>
-                        </a>)}
-                    </div>
-                  : sel.latest_frame_url
-                  ? <a href={sel.latest_frame_url} target="_blank" rel="noreferrer" className="hero-img">
-                      <img src={sel.latest_frame_url} alt={`Latest annotated frame from ${camTitle(sel)}`} />
-                    </a>
-                  : <div className="hero-img hero-img-off">
-                      <VideoOff size={28} aria-hidden="true" />
-                      <span>{sel.status === 'error' ? sel.last_error : 'No frame yet'}</span>
-                      <a href="#/cameras">Check the stream settings</a>
-                    </div>}
-                <dl className="hero-stats">
-                  <div><dt>In frame now</dt><dd>{sel.status === 'online' ? sel.latest_vehicle_count ?? '—' : '—'}</dd></div>
-                  <div><dt>24 h peak</dt><dd>{camPeak || '—'}</dd></div>
-                  <div><dt>Detections 24 h</dt><dd>{num(sel.detection_count_24h)}</dd></div>
-                  <div><dt>Open alerts</dt><dd className={sel.open_alerts ? 'tone-bad' : ''}>{num(sel.open_alerts)}</dd></div>
-                  <div className="span-2">
-                    <dt>Mix in the latest frame</dt>
-                    <dd className="chips">
-                      {mix.length ? mix.map(m => <span key={m.label} className="chip">{m.n} {m.label}</span>)
-                        : <span className="muted">—</span>}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </section>
-          )}
-
-          <TrafficChart cameraId={sel?.id} heavy={settings?.heavy_traffic_min} run={run} />
-
-          <section aria-labelledby="rv-h" className="stack-sm">
-            <div className="section-head">
-              <h2 id="rv-h">Needs your review</h2>
-              <span className="muted">Each answer becomes training data for this site’s next model.</span>
-              {reviewTotal > 0 && <a href="#/review" className="see-all">See all {num(reviewTotal)}</a>}
-            </div>
-            {queue.length ? (
-              <div className="review-grid">
-                {queue.map(d => (
-                  <ReviewCard key={d.id} d={d} run={run} cameraName={camTitle(cameras.find(c => c.id === d.camera_id) || { name: d.camera_name })}
-                              onChange={u => { setQueue(q => q.map(x => (x.id === u.id ? u : x))); refresh(); }} />
-                ))}
-              </div>
-            ) : (
-              <p className="card empty">Nothing to review from the last 24 hours.</p>
-            )}
-          </section>
+      <section aria-labelledby="rv-h" className="stack-sm">
+        <div className="section-head">
+          <h2 id="rv-h">Needs your review</h2>
+          <span className="muted">Each answer becomes training data for this site’s next model.</span>
+          {reviewTotal > 0 && <a href="#/review" className="see-all">See all {num(reviewTotal)}</a>}
         </div>
-      </div>
+        {queue.length ? (
+          <div className="review-grid">
+            {queue.map(d => (
+              <ReviewCard key={d.id} d={d} run={run} cameraName={camTitle(cameras.find(c => c.id === d.camera_id) || { name: d.camera_name })}
+                          onChange={u => { setQueue(q => q.map(x => (x.id === u.id ? u : x))); refresh(); }} />
+            ))}
+          </div>
+        ) : (
+          <p className="card empty">Nothing to review from the last 24 hours.</p>
+        )}
+      </section>
     </div>
   );
 }

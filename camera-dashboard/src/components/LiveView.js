@@ -3,6 +3,7 @@ import { RotateCw, VideoOff } from 'lucide-react';
 import { api } from '../api';
 
 const ICE_WAIT_MS = 2000;
+export const HISTORY = 60; // seconds of stats kept for the sparkline
 
 /** Wait until the browser has listed its LAN candidates (no trickle; go2rtc wants one offer). */
 function iceGathered(pc) {
@@ -20,15 +21,17 @@ function iceGathered(pc) {
  * stats for this stream; buffer and decode are averages over the last second only.
  */
 export function readStats(report, prev) {
-  let rtp = null; let pair = null;
+  let rtp = null; let pair = null; const codecs = new Map();
   report.forEach(s => {
     if (s.type === 'inbound-rtp' && s.kind === 'video') rtp = s;
     if (s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded') pair = s;
+    if (s.type === 'codec') codecs.set(s.id, s.mimeType);
   });
   if (!rtp) return { next: prev, stats: null };
   const d = (k) => (prev ? (rtp[k] || 0) - (prev[k] || 0) : 0);
   const emitted = d('jitterBufferEmittedCount');
   const decoded = d('framesDecoded');
+  const mime = codecs.get(rtp.codecId);
   const stats = {
     fps: rtp.framesPerSecond ?? null,
     width: rtp.frameWidth ?? null,
@@ -38,17 +41,35 @@ export function readStats(report, prev) {
     rttMs: pair && pair.currentRoundTripTime != null ? Math.round(pair.currentRoundTripTime * 1000) : null,
     dropped: rtp.framesDropped ?? 0,
     kbps: prev ? Math.round((8 * d('bytesReceived')) / 1000) : null,
+    codec: mime ? mime.replace(/^video\//i, '') : null,
   };
   return { next: rtp, stats };
 }
 
-export default function LiveView({ cameraId, title }) {
+/**
+ * What this browser can see of the delay: jitter buffer + decode + one-way network
+ * (half the round trip). Camera encode time is invisible here, so this is a floor,
+ * not glass-to-glass. Null until buffer and decode have both been measured.
+ */
+export function browserDelayMs(s) {
+  if (!s || s.bufferMs == null || s.decodeMs == null) return null;
+  return s.bufferMs + s.decodeMs + (s.rttMs != null ? Math.round(s.rttMs / 2) : 0);
+}
+
+/**
+ * Live WebRTC video for one camera. The numbers are reported up through onSignal
+ * ({ state, error, stats, history }) so the page can lay them out beside the picture.
+ */
+export default function LiveView({ cameraId, title, onSignal }) {
   const video = useRef(null);
   const [state, setState] = useState('connecting'); // connecting | live | failed
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
+  const [history, setHistory] = useState([]);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt(a => a + 1), []);
+
+  useEffect(() => { if (onSignal) onSignal({ state, error, stats, history }); }, [onSignal, state, error, stats, history]);
 
   useEffect(() => {
     let closed = false;
@@ -61,7 +82,7 @@ export default function LiveView({ cameraId, title }) {
       if (pc.connectionState === 'connected') setState('live');
       if (pc.connectionState === 'failed') { setState('failed'); setError('The video connection dropped.'); }
     };
-    setState('connecting'); setError(null); setStats(null);
+    setState('connecting'); setError(null); setStats(null); setHistory([]);
     (async () => {
       try {
         await pc.setLocalDescription(await pc.createOffer());
@@ -73,7 +94,9 @@ export default function LiveView({ cameraId, title }) {
         timer = setInterval(async () => {
           const r = readStats(await pc.getStats(), prev);
           prev = r.next;
-          if (!closed && r.stats) setStats(r.stats);
+          if (closed || !r.stats) return;
+          setStats(r.stats);
+          setHistory(h => [...h.slice(1 - HISTORY), r.stats]);
         }, 1000);
       } catch (e) {
         if (!closed) { setState('failed'); setError(e.message); }
@@ -82,29 +105,24 @@ export default function LiveView({ cameraId, title }) {
     return () => { closed = true; clearInterval(timer); pc.close(); };
   }, [cameraId, attempt]);
 
+  const delay = state === 'live' ? browserDelayMs(stats) : null;
   return (
     <div className="live">
       <video ref={video} className="live-video" autoPlay muted playsInline
              aria-label={`Live video from ${title}`} />
-      {state === 'live' && <span className="live-badge"><span className="dot" />Live · WebRTC</span>}
-      {state === 'connecting' && <div className="live-msg" role="status">Connecting to the camera…</div>}
+      {state === 'live' && (
+        <div className="live-hud" aria-hidden="true">
+          <span className="live-badge"><span className="dot" />LIVE</span>
+          {delay != null && <span className="live-delay">{delay} ms</span>}
+        </div>
+      )}
+      {state === 'connecting' && <div className="live-msg" role="status"><span className="live-spin" />Connecting to the camera…</div>}
       {state === 'failed' && (
         <div className="live-msg live-msg-bad" role="alert">
           <VideoOff size={24} aria-hidden="true" />
           <span>{error}</span>
           <button type="button" className="btn btn-sm" onClick={retry}><RotateCw size={14} aria-hidden="true" />Retry</button>
         </div>
-      )}
-      {stats && state === 'live' && (
-        <dl className="live-stats" aria-label="Live stream numbers from this browser">
-          <div><dt>Frames</dt><dd>{stats.fps != null ? `${stats.fps} fps` : '—'}</dd></div>
-          <div><dt>Buffer</dt><dd>{stats.bufferMs != null ? `${stats.bufferMs} ms` : '—'}</dd></div>
-          <div><dt>Decode</dt><dd>{stats.decodeMs != null ? `${stats.decodeMs} ms` : '—'}</dd></div>
-          <div><dt>Network RTT</dt><dd>{stats.rttMs != null ? `${stats.rttMs} ms` : '—'}</dd></div>
-          <div><dt>Bitrate</dt><dd>{stats.kbps != null ? `${(stats.kbps / 1000).toFixed(1)} Mbps` : '—'}</dd></div>
-          <div><dt>Dropped</dt><dd>{stats.dropped}</dd></div>
-          <div><dt>Picture</dt><dd>{stats.width ? `${stats.width}×${stats.height}` : '—'}</dd></div>
-        </dl>
       )}
     </div>
   );
