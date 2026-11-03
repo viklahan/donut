@@ -3,6 +3,8 @@
 
   manage.py create-user EMAIL            (prompts for password, or reads DONUT_PASSWORD)
   manage.py set-password EMAIL
+  manage.py list-users
+  manage.py delete-user EMAIL           signs them out too; refuses the last user
   manage.py create-key NAME [--scope device|admin]   prints the key ONCE
   manage.py list-keys
   manage.py revoke-key PREFIX_OR_NAME
@@ -15,7 +17,7 @@ import sys
 from sqlalchemy import func, or_, select
 
 from app.db import SessionLocal, init_db
-from app.models import APIKey, User
+from app.models import APIKey, User, UserSession
 from app.security import hash_password, hash_token, new_api_key
 
 
@@ -33,6 +35,8 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("create-user", "set-password"):
         sub.add_parser(name).add_argument("email")
+    sub.add_parser("list-users")
+    sub.add_parser("delete-user").add_argument("email")
     ck = sub.add_parser("create-key")
     ck.add_argument("name")
     ck.add_argument("--scope", choices=["device", "admin"], default="device")
@@ -56,6 +60,21 @@ def main() -> None:
             u.password_hash = hash_password(_password())
             db.commit()
             print("Password updated.")
+        elif args.cmd == "list-users":
+            for u in db.scalars(select(User).order_by(User.created_at)):
+                print(f"{u.email:32} {'active' if u.is_active else 'disabled':8} last_login={u.last_login}")
+        elif args.cmd == "delete-user":
+            u = db.scalar(select(User).where(func.lower(User.email) == args.email.strip().lower()))
+            if not u:
+                sys.exit("No such user.")
+            if db.scalar(select(func.count()).select_from(User)) <= 1:
+                sys.exit("Refusing to delete the last user; nobody could sign in.")
+            n = 0
+            for sess in db.scalars(select(UserSession).where(UserSession.user_id == u.id)):
+                db.delete(sess); n += 1
+            db.delete(u)
+            db.commit()
+            print(f"Deleted {u.email} and {n} session(s).")
         elif args.cmd == "create-key":
             raw = new_api_key()
             db.add(APIKey(name=args.name, key_hash=hash_token(raw), key_prefix=raw[:8], scope=args.scope))
