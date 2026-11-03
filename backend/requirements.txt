@@ -4,5 +4,5 @@ psycopg2-binary==2.9.13
 pydantic==2.14.2
 python-dotenv==1.2.4
 SQLAlchemy==2.0.55
-starlette==1.2.1
+starlette==1.7.0
 uvicorn==0.54.0
