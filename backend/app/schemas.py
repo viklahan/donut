@@ -129,6 +129,23 @@ class LiveAnswer(BaseModel):
 
 # ── detections ──────────────────────────────────────────────────────────────
 
+class NowIn(BaseModel):
+    """What the analyzer saw in its latest frame. Boxes are [label, conf, x1, y1, x2, y2], 0..1."""
+    analyzed_at: datetime
+    alert_level: AlertLevel = AlertLevel.GREEN
+    vehicle_count: int = Field(0, ge=0)
+    reasoning: str = Field("", max_length=1000)
+    objects: list[str] = Field(default_factory=list, max_length=200)
+    processing_time_ms: int = Field(0, ge=0)
+    frame_width: int = Field(0, ge=0)
+    frame_height: int = Field(0, ge=0)
+    boxes: list[tuple[str, float, float, float, float, float]] = Field(default_factory=list, max_length=300)
+
+
+class NowOut(NowIn):
+    age_ms: int
+
+
 class DetectionIn(BaseModel):
     camera_id: str
     alert_level: AlertLevel = AlertLevel.GREEN

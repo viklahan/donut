@@ -571,8 +571,14 @@ h1, h2, h3, p { margin: 0; }
   gap: 8px; color: var(--muted); text-align: center; padding: 16px;
 }
 
-.live { position: relative; height: clamp(320px, 60vh, 680px); background: #000; }
+.stage-video:has(.live) { display: flex; flex-direction: column; }
+.live { position: relative; flex: 1; min-height: clamp(320px, 60vh, 680px); background: #000; }
+.live-video { position: absolute; inset: 0; }
 .live-video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.live-boxes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.live-boxes rect { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.live-boxes text { fill: var(--accent); font-family: var(--mono); font-weight: 700;
+  paint-order: stroke; stroke: rgba(0, 0, 0, 0.75); }
 .live-hud {
   position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px;
   pointer-events: none; font-family: var(--mono); font-size: 12px; font-weight: 700;

@@ -8,6 +8,13 @@ import ReviewCard from '../components/ReviewCard';
 import LiveView from '../components/LiveView';
 import { HlsPanel, SignalPanel } from '../components/Telemetry';
 
+/** [['red car', 2], ['laptop', 1]] from live boxes, most common first. */
+export function countLabels(boxes) {
+  const m = new Map();
+  boxes.forEach(([label]) => m.set(label, (m.get(label) || 0) + 1));
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
 function busiestHour(series) {
   const pts = (series || []).filter(p => p.avg_vehicles != null);
   if (!pts.length) return null;
@@ -43,6 +50,24 @@ function order(cameras) {
     || src[sourceKind(a)] - src[sourceKind(b)] || camTitle(a).localeCompare(camTitle(b)));
 }
 
+/** The analyzer's latest result for one camera, polled every second while it's on screen. */
+export const FRESH_MS = 5000;
+function useScene(cameraId, enabled) {
+  const [scene, setScene] = useState(null);
+  useEffect(() => {
+    setScene(null);
+    if (!cameraId || !enabled) return undefined;
+    let gone = false;
+    const pull = () => api(`/cameras/${cameraId}/now`)
+      .then(d => { if (!gone) setScene(d); })
+      .catch(() => { if (!gone) setScene(null); });
+    pull();
+    const t = setInterval(pull, 1000);
+    return () => { gone = true; clearInterval(t); };
+  }, [cameraId, enabled]);
+  return scene;
+}
+
 export default function Overview({ cameras, stats, settings, now, run, triggerNow, reviewTotal, refresh }) {
   const [selId, setSelId] = useState(null);
   const [allSeries, setAllSeries] = useState(null);
@@ -55,6 +80,8 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
   const ordered = useMemo(() => order(cameras), [cameras]);
   const sel = cameras.find(c => c.id === selId) || ordered[0];
   const kind = sourceKind(sel);
+  const scene = useScene(sel?.id, kind === 'rtsp');
+  const sceneLive = scene && scene.age_ms < FRESH_MS ? scene : null;
 
   // whole-site series for the "busiest hour" KPI
   useEffect(() => {
@@ -82,7 +109,8 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
   }, [run, reviewTotal]);
 
   const bh = busiestHour(allSeries);
-  const camPeak = camSeries ? Math.max(0, ...camSeries.map(p => p.max_vehicles ?? 0)) : null;
+  const peaks = (camSeries || []).map(p => p.max_vehicles).filter(v => v != null);
+  const camPeak = peaks.length ? Math.max(...peaks) : null;
   const live = cameras.filter(c => c.status === 'online').length;
   const accuracy = stats?.reviewed ? Math.round((100 * stats.confirmed) / stats.reviewed) : null;
   const today = new Date(now).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
@@ -112,7 +140,8 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
             <div>
               <h2 id="sel-h">{camTitle(sel)}</h2>
               <p className="muted">
-                {camSubtitle(sel)}{sel.last_seen_at ? ` · analyzed ${ago(sel.last_seen_at, now)}` : ''}
+                {camSubtitle(sel)}{sceneLive ? ` · analyzing live, ${(sceneLive.age_ms / 1000).toFixed(1)} s ago`
+                  : sel.last_seen_at ? ` · analyzed ${ago(sel.last_seen_at, now)}` : ''}
               </p>
             </div>
             {sel.status === 'online'
@@ -123,7 +152,7 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
           <div className="stage-body">
             <div className="stage-video">
               {kind === 'rtsp'
-                ? <LiveView key={sel.id} cameraId={sel.id} title={camTitle(sel)} onSignal={setSignal} />
+                ? <LiveView key={sel.id} cameraId={sel.id} title={camTitle(sel)} onSignal={setSignal} scene={sceneLive} />
                 : sel.latest_frame_url
                 ? <a href={sel.latest_frame_url} target="_blank" rel="noreferrer" className="stage-still">
                     <img src={sel.latest_frame_url} alt={`Latest analyzed frame from ${camTitle(sel)}`} />
@@ -142,14 +171,22 @@ export default function Overview({ cameras, stats, settings, now, run, triggerNo
 
               <section className="tele" aria-labelledby="scene-h">
                 <div className="tele-head"><h3 id="scene-h">Scene</h3>
-                  <span className="tele-state">YOLO · every {settings?.interval_sec ?? '—'} s</span></div>
+                  <span className={`tele-state ${sceneLive ? 'tele-live' : ''}`}>
+                    {sceneLive ? `YOLO · ${sceneLive.processing_time_ms} ms · ${(sceneLive.age_ms / 1000).toFixed(1)} s ago`
+                      : `YOLO · every ${settings?.interval_sec ?? '—'} s`}
+                  </span></div>
                 <dl className="tele-grid tele-grid-lg">
-                  <div><dt>In frame</dt><dd>{sel.status === 'online' ? sel.latest_vehicle_count ?? '—' : '—'}</dd></div>
-                  <div><dt>24 h peak</dt><dd>{camPeak || '—'}</dd></div>
+                  <div><dt>Vehicles in frame</dt><dd>{sceneLive ? sceneLive.vehicle_count
+                    : sel.status === 'online' ? sel.latest_vehicle_count ?? '—' : '—'}</dd></div>
+                  <div><dt>24 h peak</dt><dd>{camPeak ?? '—'}</dd></div>
                   <div><dt>Detections 24 h</dt><dd>{num(sel.detection_count_24h)}</dd></div>
                   <div><dt>Open alerts</dt><dd className={sel.open_alerts ? 'tone-bad' : ''}>{num(sel.open_alerts)}</dd></div>
                 </dl>
-                {mix.length > 0 && (
+                {sceneLive ? (
+                  sceneLive.boxes.length > 0 && (
+                    <div className="chips">{countLabels(sceneLive.boxes).map(([label, n]) =>
+                      <span key={label} className="chip">{n} {label}</span>)}</div>)
+                ) : mix.length > 0 && (
                   <div className="chips">{mix.map(m => <span key={m.label} className="chip">{m.n} {m.label}</span>)}</div>
                 )}
                 {kind === 'rtsp' && sel.latest_frame_url && (

@@ -60,7 +60,25 @@ export function browserDelayMs(s) {
  * Live WebRTC video for one camera. The numbers are reported up through onSignal
  * ({ state, error, stats, history }) so the page can lay them out beside the picture.
  */
-export default function LiveView({ cameraId, title, onSignal }) {
+/** Detection boxes over the picture. viewBox is the analyzed frame, and "meet" letterboxes
+ *  exactly like the video's object-fit: contain, so boxes land on what they describe. */
+export function BoxOverlay({ scene }) {
+  if (!scene || !scene.frame_width || !scene.boxes?.length) return null;
+  const { frame_width: w, frame_height: h } = scene;
+  const fs = Math.round(Math.max(w, h) / 48); // ~2% of the frame: readable at any display size
+  return (
+    <svg className="live-boxes" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {scene.boxes.map(([label, conf, x1, y1, x2, y2], i) => (
+        <g key={i}>
+          <rect x={x1 * w} y={y1 * h} width={(x2 - x1) * w} height={(y2 - y1) * h} />
+          <text x={x1 * w + fs / 3} y={Math.max(fs, y1 * h - fs / 3)} fontSize={fs} strokeWidth={fs / 5}>{label} {Math.round(conf * 100)}%</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export default function LiveView({ cameraId, title, onSignal, scene }) {
   const video = useRef(null);
   const [state, setState] = useState('connecting'); // connecting | live | failed
   const [error, setError] = useState(null);
@@ -110,6 +128,7 @@ export default function LiveView({ cameraId, title, onSignal }) {
     <div className="live">
       <video ref={video} className="live-video" autoPlay muted playsInline
              aria-label={`Live video from ${title}`} />
+      {state === 'live' && <BoxOverlay scene={scene} />}
       {state === 'live' && (
         <div className="live-hud" aria-hidden="true">
           <span className="live-badge"><span className="dot" />LIVE</span>

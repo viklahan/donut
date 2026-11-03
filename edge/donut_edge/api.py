@@ -44,5 +44,9 @@ class ApiClient:
         r = self._req("POST", "/detections", json=payload, timeout=15)
         return r is not None and r.ok
 
+    def put_now(self, camera_id: str, payload: dict) -> bool:
+        r = self._req("PUT", f"/cameras/{camera_id}/now", json=payload, timeout=3)
+        return r is not None and r.ok
+
     def report_status(self, camera_id: str, ok: bool, error: str | None = None) -> None:
         self._req("POST", f"/cameras/{camera_id}/status", json={"ok": ok, "error": error})

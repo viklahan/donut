@@ -203,3 +203,20 @@ def test_live_endpoint(user, client):
     finally:
         live._transport = None
         user.post(f"{API}/auth/login", json={"email": "ops@example.com", "password": "correct horse"})
+
+
+def test_now_state(user):
+    user.post(f"{API}/auth/login", json={"email": "ops@example.com", "password": "correct horse"})
+    cam = user.post(f"{API}/cameras", json={"name": "cam-now", "rtsp_url": "rtsp://10.0.0.8/s"}).json()
+    assert user.get(f"{API}/cameras/{cam['id']}/now").status_code == 404
+    from datetime import datetime, timezone
+    body = {"analyzed_at": datetime.now(timezone.utc).isoformat(), "alert_level": "yellow", "vehicle_count": 3,
+            "reasoning": "3 vehicles", "objects": ["car"], "processing_time_ms": 33, "frame_width": 720,
+            "frame_height": 1280, "boxes": [["car", 0.9, 0.1, 0.2, 0.3, 0.4]]}
+    assert user.put(f"{API}/cameras/{cam['id']}/now", json=body).status_code == 204
+    got = user.get(f"{API}/cameras/{cam['id']}/now").json()
+    assert got["vehicle_count"] == 3 and got["boxes"][0][0] == "car" and 0 <= got["age_ms"] < 5000
+    assert user.put(f"{API}/cameras/nope/now", json=body).status_code == 404
+    assert user.put(f"{API}/cameras/{cam['id']}/now", json={**body, "vehicle_count": -1}).status_code == 422
+    user.delete(f"{API}/cameras/{cam['id']}")
+    assert user.get(f"{API}/cameras/{cam['id']}/now").status_code == 404

@@ -42,6 +42,9 @@ class EdgeConfig:
     capture_timeout_sec: int = field(default_factory=lambda: int(_env("DONUT_CAPTURE_TIMEOUT_SEC", default="20")))
     capture_workers: int = field(default_factory=lambda: int(_env("DONUT_CAPTURE_WORKERS", default="4")))
     camera_refresh_sec: int = 60
+    # RTSP cameras are held open and analyzed this often (seconds); HLS keeps interval_sec.
+    live_interval_sec: float = field(default_factory=lambda: float(_env("DONUT_LIVE_INTERVAL_SEC", default="1")))
+    live_max_side: int = field(default_factory=lambda: int(_env("DONUT_LIVE_MAX_SIDE", default="1280")))
 
     def validate(self) -> None:
         if not self.api_key:

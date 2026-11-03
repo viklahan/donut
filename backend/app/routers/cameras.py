@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Camera, utcnow
 from .. import live as relay
+from .. import now as latest
 from .. import probe as prober
-from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn, LiveAnswer, LiveOffer, ProbeIn, ProbeOut
+from ..schemas import CameraIn, CameraOut, CameraPatch, CameraStatusIn, LiveAnswer, LiveOffer, NowIn, NowOut, ProbeIn, ProbeOut
 from ..security import Principal, get_principal, require_admin
 from ..services import cameras_out
 
@@ -95,6 +96,23 @@ def delete_camera(camera_id: str, db: Session = Depends(get_db), _: Principal = 
     """Deletes the camera and all of its detections and alerts."""
     db.delete(_get(db, camera_id))
     db.commit()
+    latest.drop(camera_id)
+
+
+@router.put("/{camera_id}/now", status_code=204)
+def put_now(camera_id: str, body: NowIn, db: Session = Depends(get_db),
+            _: Principal = Depends(get_principal)):
+    """The analyzer's latest result for this camera (memory only, replaced every push)."""
+    _get(db, camera_id)
+    latest.put(camera_id, body.model_dump())
+
+
+@router.get("/{camera_id}/now", response_model=NowOut)
+def get_now(camera_id: str, _: Principal = Depends(get_principal)):
+    d = latest.get(camera_id)
+    if d is None:
+        raise HTTPException(404, "No live analysis for this camera yet")
+    return d
 
 
 @router.post("/{camera_id}/status", status_code=204)
