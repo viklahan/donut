@@ -1,7 +1,7 @@
 [Unit]
 Description=Donut live view relay (go2rtc: camera RTSP -> browser WebRTC)
 # Binary is not in git: go2rtc v1.9.15 go2rtc_linux_arm64 from github.com/AlexxIT/go2rtc releases,
-# saved as tools/go2rtc/go2rtc. Config (no credentials) is tools/go2rtc/go2rtc.yaml.
+# saved as tools/go2rtc/go2rtc. Config is tools/go2rtc/go2rtc.yaml (git-ignored; holds camera URLs). Start from go2rtc.example.yaml.
 After=network-online.target
 Wants=network-online.target
 

@@ -1,0 +1,16 @@
+# Live view relay: camera RTSP -> browser WebRTC, no transcoding.
+# Copy to go2rtc.yaml (git-ignored) and set the candidate to the Jetson's LAN address.
+# Donut registers each camera at runtime (stream "cam-<id>") through the localhost API,
+# and go2rtc writes those streams, camera credentials included, back into go2rtc.yaml.
+# That is why the live file is never committed.
+api:
+  listen: "127.0.0.1:1984"
+rtsp:
+  listen: ""
+webrtc:
+  listen: ":8555"
+  ice_servers: []    # LAN only: no STUN lookups, no public IP in answers
+  candidates:
+    - JETSON_LAN_IP:8555
+log:
+  level: info
