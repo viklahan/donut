@@ -26,5 +26,18 @@ def get(camera_id: str) -> dict | None:
     return {**d, "age_ms": max(0, int(age * 1000))}
 
 
+FRESH_SEC = 5.0  # same threshold the dashboard uses (FRESH_MS)
+
+
+def live_count(fresh_sec: float = FRESH_SEC) -> int:
+    """Cameras on a held-open stream whose latest frame is younger than fresh_sec.
+
+    Interval cameras (HLS, or RTSP without hardware decode) also report here after each grab,
+    so freshness alone would count them for a few seconds; the live flag keeps them out.
+    """
+    return sum(1 for cid in list(_latest)
+               if (d := get(cid)) and d.get("live") and d["age_ms"] < fresh_sec * 1000)
+
+
 def drop(camera_id: str) -> None:
     _latest.pop(camera_id, None)

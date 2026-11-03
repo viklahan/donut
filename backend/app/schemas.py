@@ -140,6 +140,8 @@ class NowIn(BaseModel):
     frame_width: int = Field(0, ge=0)
     frame_height: int = Field(0, ge=0)
     boxes: list[tuple[str, float, float, float, float, float]] = Field(default_factory=list, max_length=300)
+    # True when the frame came off a stream the analyzer holds open; one-shot grabs are False
+    live: bool = False
 
 
 class NowOut(NowIn):
@@ -232,6 +234,11 @@ class AnalyzerSettings(BaseModel):
     paused: bool = False
     # bumped by "Trigger now"; the edge runs immediately when it sees a newer value
     trigger_at: Optional[UtcDatetime] = None
+
+
+class AnalyzerState(AnalyzerSettings):
+    """Settings plus what the analyzer is doing right now (read-only, never stored)."""
+    live_cameras: int = 0
 
 
 class AnalyzerSettingsPatch(BaseModel):

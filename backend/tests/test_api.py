@@ -115,7 +115,7 @@ def test_camera_status_report(user):
 
 def test_settings_and_trigger(user):
     s = user.get(f"{API}/settings", headers=dev()).json()
-    assert s["interval_sec"] == 15 and s["trigger_at"] is None
+    assert s["interval_sec"] == 15 and s["trigger_at"] is None and s["live_cameras"] == 0
     s = user.patch(f"{API}/settings", json={"interval_sec": 30, "paused": True}).json()
     assert s["interval_sec"] == 30 and s["paused"] is True
     assert user.patch(f"{API}/settings", json={"heavy_traffic_min": 80}).status_code == 422
@@ -212,10 +212,17 @@ def test_now_state(user):
     from datetime import datetime, timezone
     body = {"analyzed_at": datetime.now(timezone.utc).isoformat(), "alert_level": "yellow", "vehicle_count": 3,
             "reasoning": "3 vehicles", "objects": ["car"], "processing_time_ms": 33, "frame_width": 720,
-            "frame_height": 1280, "boxes": [["car", 0.9, 0.1, 0.2, 0.3, 0.4]]}
+            "frame_height": 1280, "boxes": [["car", 0.9, 0.1, 0.2, 0.3, 0.4]], "live": True}
     assert user.put(f"{API}/cameras/{cam['id']}/now", json=body).status_code == 204
     got = user.get(f"{API}/cameras/{cam['id']}/now").json()
     assert got["vehicle_count"] == 3 and got["boxes"][0][0] == "car" and 0 <= got["age_ms"] < 5000
+    assert user.get(f"{API}/settings").json()["live_cameras"] == 1
+    from datetime import timedelta
+    stale = (datetime.now(timezone.utc) - timedelta(seconds=10)).isoformat()
+    user.put(f"{API}/cameras/{cam['id']}/now", json={**body, "analyzed_at": stale})
+    assert user.get(f"{API}/settings").json()["live_cameras"] == 0  # a stale frame is not live
+    user.put(f"{API}/cameras/{cam['id']}/now", json={**body, "live": False})
+    assert user.get(f"{API}/settings").json()["live_cameras"] == 0  # fresh one-shot grab is not live
     assert user.put(f"{API}/cameras/nope/now", json=body).status_code == 404
     assert user.put(f"{API}/cameras/{cam['id']}/now", json={**body, "vehicle_count": -1}).status_code == 422
     user.delete(f"{API}/cameras/{cam['id']}")

@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..models import Alert, AlertLevel, Camera, Detection, utcnow
-from ..schemas import AnalyzerSettings, AnalyzerSettingsPatch, SeriesPoint, StatsOut
+from .. import now as latest
+from ..schemas import AnalyzerSettings, AnalyzerSettingsPatch, AnalyzerState, SeriesPoint, StatsOut
 from ..security import Principal, get_principal, require_admin
 from ..services import camera_status, get_analyzer_settings, update_analyzer_settings
 
@@ -19,21 +20,25 @@ router = APIRouter(tags=["system"])
 _FRAME_NAME = re.compile(r"^[\w.-]+\.jpg$")
 
 
-@router.get("/settings", response_model=AnalyzerSettings)
+def _state(s: AnalyzerSettings) -> AnalyzerState:
+    return AnalyzerState(**s.model_dump(), live_cameras=latest.live_count())
+
+
+@router.get("/settings", response_model=AnalyzerState)
 def read_settings(db: Session = Depends(get_db), _: Principal = Depends(get_principal)):
-    return get_analyzer_settings(db)
+    return _state(get_analyzer_settings(db))
 
 
-@router.patch("/settings", response_model=AnalyzerSettings)
+@router.patch("/settings", response_model=AnalyzerState)
 def patch_settings(body: AnalyzerSettingsPatch, db: Session = Depends(get_db),
                    _: Principal = Depends(require_admin)):
-    return update_analyzer_settings(db, body)
+    return _state(update_analyzer_settings(db, body))
 
 
-@router.post("/settings/trigger", response_model=AnalyzerSettings)
+@router.post("/settings/trigger", response_model=AnalyzerState)
 def trigger_now(db: Session = Depends(get_db), _: Principal = Depends(require_admin)):
     """Ask the edge to analyse every active camera immediately."""
-    return update_analyzer_settings(db, trigger=True)
+    return _state(update_analyzer_settings(db, trigger=True))
 
 
 @router.get("/stats", response_model=StatsOut)

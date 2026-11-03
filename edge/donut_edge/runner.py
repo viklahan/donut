@@ -127,7 +127,7 @@ class Runner:
             "analyzed_at": datetime.now(timezone.utc).isoformat(), "alert_level": v.level,
             "vehicle_count": v.vehicle_count, "reasoning": v.reasoning[:1000], "objects": v.objects[:200],
             "processing_time_ms": infer_ms, "frame_width": w, "frame_height": h,
-            "boxes": box_payload(boxes, w, h),
+            "boxes": box_payload(boxes, w, h), "live": live,
         })
         if not persist:
             return

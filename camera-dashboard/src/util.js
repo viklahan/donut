@@ -88,3 +88,13 @@ export function reviewQuestion(d) {
 }
 
 export const initials = (name) => (name || '?').trim()[0].toUpperCase();
+
+/** "2 live · 2 every 15 s": what the analyzer is doing, from what it reported, not what it was told. */
+export function runStateLabel(settings, cameras) {
+  if (settings.paused) return 'Analyzer paused';
+  const live = settings.live_cameras ?? 0;
+  const active = (cameras || []).filter(c => c.is_active !== false).length;
+  const rest = Math.max(0, active - live);
+  if (!live) return `Analyzing every ${settings.interval_sec} s`;
+  return rest ? `${live} live · ${rest} every ${settings.interval_sec} s` : `${live} live`;
+}

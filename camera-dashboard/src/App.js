@@ -3,7 +3,7 @@ import { SlidersHorizontal, LogOut } from 'lucide-react';
 import './App.css';
 import { api, AuthError } from './api';
 import Login from './Login';
-import { initials } from './util';
+import { initials, runStateLabel } from './util';
 import Overview from './views/Overview';
 import Wall from './views/Wall';
 import Alerts from './views/Alerts';
@@ -133,7 +133,7 @@ function Shell({ me, onSignedOut }) {
             {settings && (
               <span className="run-state">
                 <span className={`dot ${settings.paused ? 'dot-idle' : 'dot-good'}`} />
-                {settings.paused ? 'Analyzer paused' : `Analyzing every ${settings.interval_sec} s`}
+                {runStateLabel(settings, cameras)}
               </span>
             )}
             <button className="icon-btn" aria-label="Analyzer settings" aria-expanded={panelOpen}

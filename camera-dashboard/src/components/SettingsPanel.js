@@ -54,7 +54,9 @@ export default function SettingsPanel({ settings, onClose, onSaved, run, notify,
 
         <div className="drawer-status">
           <span className={`dot ${settings.paused ? 'dot-idle' : 'dot-good'}`} />
-          {settings.paused ? 'Paused. No frames are being analysed.' : `Running on the Jetson, every ${settings.interval_sec} s per camera.`}
+          {settings.paused ? 'Paused. No frames are being analysed.' : (settings.live_cameras
+            ? `Running on the Jetson. ${settings.live_cameras} live, the rest every ${settings.interval_sec} s.`
+            : `Running on the Jetson, every ${settings.interval_sec} s per camera.`)}
         </div>
         <div className="btn-row">
           <button className="btn btn-grow" onClick={togglePause}>
@@ -66,8 +68,9 @@ export default function SettingsPanel({ settings, onClose, onSaved, run, notify,
         </div>
 
         <h3 className="drawer-sub">Detection</h3>
-        <Slider id="s-int" label="Check every" unit=" s" value={draft.interval_sec} min={5} max={300} step={5}
-                onChange={set('interval_sec')} hint="How often each camera is analysed." />
+        <Slider id="s-int" label="Save to history every" unit=" s" value={draft.interval_sec} min={5} max={300} step={5}
+                onChange={set('interval_sec')}
+                hint="Live cameras are analysed every second and saved at this interval, or at once when the alert level rises. Other cameras are checked at this interval." />
         <Slider id="s-conf" label="Confidence threshold" value={draft.conf_thresh} min={0.1} max={0.9} step={0.01}
                 fmt={v => v.toFixed(2)} onChange={set('conf_thresh')}
                 hint="Higher means fewer, surer detections. Raise it if night frames give false alarms." />
