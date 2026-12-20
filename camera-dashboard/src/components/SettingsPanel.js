@@ -53,7 +53,6 @@ export default function SettingsPanel({ settings, onClose, onSaved, run, notify,
         </div>
 
         <div className="drawer-status">
-          <span className={`dot ${settings.paused ? 'dot-idle' : 'dot-good'}`} />
           {settings.paused ? 'Paused. No frames are being analysed.' : (settings.live_cameras
             ? `Running on the Jetson. ${settings.live_cameras} live, the rest every ${settings.interval_sec} s.`
             : `Running on the Jetson, every ${settings.interval_sec} s per camera.`)}

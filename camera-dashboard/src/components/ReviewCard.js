@@ -28,13 +28,17 @@ export default function ReviewCard({ d, run, onChange, cameraName }) {
       {d.frame_url
         ? <a href={d.frame_url} target="_blank" rel="noreferrer" className="review-img">
             <img src={d.frame_url} alt={`Frame from ${cameraName || d.camera_name} flagged as ${tag}`} loading="lazy"
+                 referrerPolicy="no-referrer"
                  onError={e => { e.currentTarget.parentElement.classList.add('img-missing'); }} />
           </a>
         : <div className="review-img img-missing" />}
       <div className="review-body">
         <div className="review-meta">
-          <span className={`tag tag-${level}`}>{tag}</span>
-          <span className="muted">{dayTime(d.created_at)} · {cameraName || camTitle({ name: d.camera_name })}</span>
+          <span className={`state-text state-${level}`}>{tag}</span>
+          <span className="meta-inline">
+            <span>{dayTime(d.created_at)}</span>
+            <span>{cameraName || camTitle({ name: d.camera_name })}</span>
+          </span>
         </div>
         <p className="review-q">{q}</p>
         <p className="review-objs">
@@ -44,7 +48,7 @@ export default function ReviewCard({ d, run, onChange, cameraName }) {
 
         {reviewed && !editing ? (
           <div className="review-done">
-            <span className={`verdict ${d.is_false_alarm ? 'verdict-bad' : 'verdict-good'}`}>{verdict}</span>
+            <span className={`verdict-text ${d.is_false_alarm ? 'verdict-bad' : 'verdict-good'}`}>{verdict}</span>
             <button className="link-btn" disabled={busy}
                     onClick={() => patch({ confirmed: false, is_false_alarm: false, corrected_objects: [] })}>Undo</button>
           </div>

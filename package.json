@@ -12,7 +12,10 @@
     "lint": "node --check server.js"
   },
   "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "cookie-parser": "^1.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "firebase": "^13.5.1",
+    "hls.js": "^1.7.5"
   }
 }

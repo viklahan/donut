@@ -131,7 +131,7 @@ export default function LiveView({ cameraId, title, onSignal, scene }) {
       {state === 'live' && <BoxOverlay scene={scene} />}
       {state === 'live' && (
         <div className="live-hud" aria-hidden="true">
-          <span className="live-badge"><span className="dot" />LIVE</span>
+          <span className="live-badge">Live</span>
           {delay != null && <span className="live-delay">{delay} ms</span>}
         </div>
       )}

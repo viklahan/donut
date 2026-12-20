@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Maximize2, Minimize2, PauseCircle } from 'lucide-react';
 import { ago, camSubtitle, camTitle, flow, friendlyError } from '../util';
+import HlsPlayer from '../components/HlsPlayer';
 
 const FILTERS = [
   { id: 'all', label: 'All', test: () => true },
@@ -8,41 +9,59 @@ const FILTERS = [
   { id: 'issues', label: 'Issues', test: c => c.status === 'offline' || c.status === 'error' || c.open_alerts > 0 },
 ];
 
-function Tile({ c, settings, now }) {
+const isHls = (c) => /\.m3u8(\?|$)/i.test(c?.rtsp_url || '');
+
+function Tile({ c, settings, now, mode }) {
   if (c.status === 'error' || c.status === 'offline') {
     return (
       <article className="tile tile-issue">
         <span className="tile-issue-head"><AlertTriangle size={16} aria-hidden="true" />
-          {c.status === 'error' ? 'STREAM ERROR' : 'NO FRAMES'}</span>
+          {c.status === 'error' ? 'Stream error' : 'No frames'}</span>
         <span className="tile-name">{camTitle(c)}</span>
         <span className="tile-msg">
           {c.status === 'error' ? `${friendlyError(c.last_error)}. Retrying automatically.`
             : `Nothing received ${c.last_seen_at ? `since ${ago(c.last_seen_at, now)}` : 'yet'}.`}
         </span>
         <code className="tile-url">{c.rtsp_url}</code>
-        <a className="tile-btn" href="#/cameras">Edit stream</a>
+        <a className="btn btn-sm" href="#/cameras">Edit stream</a>
       </article>
     );
   }
   if (c.status === 'inactive') {
     return (
       <article className="tile tile-issue tile-idle">
-        <span className="tile-issue-head"><PauseCircle size={16} aria-hidden="true" />NOT MONITORING</span>
+        <span className="tile-issue-head"><PauseCircle size={16} aria-hidden="true" />Not monitoring</span>
         <span className="tile-name">{camTitle(c)}</span>
-        <a className="tile-btn" href="#/cameras">Turn on</a>
+        <a className="btn btn-sm" href="#/cameras">Turn on</a>
       </article>
     );
   }
   const f = flow(c.latest_vehicle_count, settings);
-  const level = c.open_alerts > 0 ? { key: 'alert', label: `${c.open_alerts} ALERT${c.open_alerts > 1 ? 'S' : ''}` }
-    : { key: f.key, label: f.key === 'normal' ? 'NORMAL' : f.label.toUpperCase() };
+  const level = c.open_alerts > 0
+    ? { key: 'alert', label: `${c.open_alerts} alert${c.open_alerts > 1 ? 's' : ''}` }
+    : { key: f.key, label: f.key === 'normal' ? 'Normal' : f.label };
+  const playVideo = mode === 'video' && isHls(c);
+  const snapSrc = c.latest_frame_url
+    ? `${c.latest_frame_url}${c.latest_frame_url.includes('?') ? '&' : '?'}t=${Math.floor(now / 10000)}`
+    : '';
+
   return (
     <article className="tile">
       <div className="tile-media">
-        {c.latest_frame_url
-          ? <img src={c.latest_frame_url} alt={`Latest frame, ${camTitle(c)}`} />
-          : <div className="tile-noimg">Waiting for first frame</div>}
-        <span className="tile-live"><span className="dot" />LIVE · {ago(c.last_seen_at, now)}</span>
+        {playVideo ? (
+          <HlsPlayer
+            cameraId={c.id}
+            streamUrl={c.rtsp_url}
+            posterUrl={c.latest_frame_url}
+            title={camTitle(c)}
+            compact
+          />
+        ) : snapSrc ? (
+          <img src={snapSrc} alt={`Latest frame, ${camTitle(c)}`} referrerPolicy="no-referrer" />
+        ) : (
+          <div className="tile-noimg">Waiting for first frame</div>
+        )}
+        <span className="tile-live">{playVideo ? 'Live HLS' : `Snapshot ${ago(c.last_seen_at, now)}`}</span>
         <span className={`tile-level lv-${level.key}`}>{level.label}</span>
       </div>
       <div className="tile-foot">
@@ -52,7 +71,7 @@ function Tile({ c, settings, now }) {
         </div>
         <div className="tile-count">
           <span>{c.latest_vehicle_count ?? '—'}</span>
-          <small>vehicles now</small>
+          <small>vehicles</small>
         </div>
       </div>
     </article>
@@ -61,6 +80,7 @@ function Tile({ c, settings, now }) {
 
 export default function Wall({ cameras, settings, now }) {
   const [filter, setFilter] = useState('all');
+  const [mode, setMode] = useState('video'); // video | snapshots
   const [full, setFull] = useState(!!document.fullscreenElement);
   const shown = cameras.filter(FILTERS.find(f => f.id === filter).test);
 
@@ -74,23 +94,39 @@ export default function Wall({ cameras, settings, now }) {
   return (
     <div className="wall">
       <div className="wall-head">
-        <h1>Live wall</h1>
-        <span className="wall-sub">Frames refresh every 10 s</span>
-        <div className="wall-seg" role="group" aria-label="Filter cameras">
-          {FILTERS.map(f => (
-            <button key={f.id} className={filter === f.id ? 'on' : ''} aria-pressed={filter === f.id}
-                    onClick={() => setFilter(f.id)}>
-              {f.label} {cameras.filter(f.test).length}
-            </button>
-          ))}
+        <div>
+          <h1>Live wall</h1>
+          <span className="wall-sub">
+            {mode === 'video'
+              ? 'Streaming live HLS video directly in your browser'
+              : 'Snapshots refresh every 10 seconds'}
+          </span>
         </div>
-        <button className="wall-full" onClick={toggleFull} aria-label={full ? 'Exit full screen' : 'Full screen'}>
-          {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-        </button>
+        <div className="wall-actions">
+          <div className="seg" role="group" aria-label="Playback mode">
+            <button type="button" className={mode === 'video' ? 'on' : ''} aria-pressed={mode === 'video'} onClick={() => setMode('video')}>
+              Live video
+            </button>
+            <button type="button" className={mode === 'snapshots' ? 'on' : ''} aria-pressed={mode === 'snapshots'} onClick={() => setMode('snapshots')}>
+              Snapshots
+            </button>
+          </div>
+          <div className="seg" role="group" aria-label="Filter cameras">
+            {FILTERS.map(f => (
+              <button key={f.id} className={filter === f.id ? 'on' : ''} aria-pressed={filter === f.id}
+                      onClick={() => setFilter(f.id)}>
+                {f.label} <span className="seg-n">{cameras.filter(f.test).length}</span>
+              </button>
+            ))}
+          </div>
+          <button className="icon-btn" onClick={toggleFull} aria-label={full ? 'Exit full screen' : 'Full screen'}>
+            {full ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
       {shown.length
-        ? <div className="wall-grid">{shown.map(c => <Tile key={c.id} c={c} settings={settings} now={now} />)}</div>
-        : <p className="wall-empty">No cameras match this filter.</p>}
+        ? <div className="wall-grid">{shown.map(c => <Tile key={c.id} c={c} settings={settings} now={now} mode={mode} />)}</div>
+        : <p className="card empty">No cameras match this filter.</p>}
     </div>
   );
 }

@@ -35,14 +35,13 @@ export default function Review({ cameras, stats, run, refresh }) {
     <div className="stack">
       <div className="hello">
         <div>
-          <p className="eyebrow">Review</p>
           <h1>Teach the model what it got wrong</h1>
           <p className="lede">
             Check what the model flagged. Confirm it, mark a false alarm, or fix the labels.
             Your answers are saved with each frame and build the training set for a model tuned to these cameras.
           </p>
         </div>
-        <div className="card kpi kpi-compact">
+        <div className="kpi kpi-compact">
           <span className="kpi-label">Accuracy, last 24 h</span>
           <span className="kpi-value">{accuracy == null ? '—' : `${accuracy}%`}</span>
           <span className="kpi-sub">{stats?.reviewed ? `${stats.reviewed} reviewed` : 'nothing reviewed yet'}</span>
@@ -70,11 +69,11 @@ export default function Review({ cameras, stats, run, refresh }) {
             <option value="">All time</option>
           </select>
         </label>
-        <span className="muted">{rows ? `${num(total)} frame${total === 1 ? '' : 's'}` : ''}</span>
+        <span className="muted small mono">{rows ? `${num(total)} frame${total === 1 ? '' : 's'}` : ''}</span>
       </div>
 
-      {!rows ? <p className="card empty">Loading…</p>
-        : !rows.length ? <p className="card empty">{mode === 'todo' ? 'You’re all caught up.' : 'Nothing here yet.'}</p>
+      {!rows ? <p className="card empty">Loading review queue…</p>
+        : !rows.length ? <p className="card empty">{mode === 'todo' ? 'You are all caught up.' : 'Nothing here yet.'}</p>
         : (
           <div className="review-grid">
             {rows.map(d => (

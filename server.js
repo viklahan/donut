@@ -83,7 +83,7 @@ function seedDemoData() {
     'fre5atmanningave',
     'fre99atjensenave',
     'fre41atmckinleyave',
-    'fre180atfirstst',
+    'fre41atrte99ic',
   ];
   const picks = [];
   for (const slug of preferredSlugs) {
@@ -759,6 +759,12 @@ app.use(cookieParser());
 function getPrincipal(req) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (token && sessions.has(token)) return sessions.get(token);
+  const bearer = req.header('Authorization');
+  if (bearer && bearer.startsWith('Bearer ') && bearer.length > 20) {
+    const email = req.header('X-Donut-User-Email') || fallbackUser.name;
+    const uidHeader = req.header('X-Donut-User-Id') || fallbackUser.id;
+    return { kind: 'user', id: uidHeader, name: email };
+  }
   const apiKey = req.header('X-API-Key');
   if (apiKey) {
     const hash = sha256(apiKey);
@@ -800,6 +806,22 @@ app.get(['/health', '/api/v1/health'], (_req, res) => {
 const api = express.Router();
 
 // Auth
+api.post('/auth/firebase', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const userId = String(req.body?.uid || '').trim();
+  const displayName = String(req.body?.displayName || '').trim();
+  if (!email || !userId) {
+    return res.status(401).json({ detail: 'Missing Google account identity' });
+  }
+  const user = { kind: 'user', id: userId, name: email, displayName: displayName || email };
+  const token = crypto.randomBytes(24).toString('hex');
+  sessions.set(token, user);
+  fallbackUser = user;
+  defaultSignedOut = false;
+  setSessionCookie(req, res, token);
+  return res.json(user);
+});
+
 api.post('/auth/login', (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -859,6 +881,86 @@ api.post('/cameras/:cameraId/live', requireAuth, (req, res) => {
   return res.status(503).json({
     detail: 'Live WebRTC relay (go2rtc) is not running in this preview environment.',
   });
+});
+
+// Same-origin HLS proxy fallback for custom HLS streams that lack CORS headers
+function rewriteM3u8(body, baseUrl, cameraId) {
+  const resolveTarget = (raw) => {
+    const abs = new URL(raw, baseUrl).toString();
+    return `/api/v1/cameras/${encodeURIComponent(cameraId)}/hls/seg?u=${encodeURIComponent(abs)}`;
+  };
+  return body
+    .split(/\r?\n/)
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return line;
+      if (trimmed.startsWith('#')) {
+        return line.replace(/URI="([^"]+)"/g, (_m, uri) => `URI="${resolveTarget(uri)}"`);
+      }
+      try {
+        return resolveTarget(trimmed);
+      } catch {
+        return line;
+      }
+    })
+    .join('\n');
+}
+
+api.get('/cameras/:cameraId/hls', requireAuth, async (req, res) => {
+  const cam = cameras.get(req.params.cameraId);
+  if (!cam) return res.status(404).json({ detail: 'Camera not found' });
+  if (!/^https?:\/\//i.test(cam.rtsp_url || '')) {
+    return res.status(400).json({ detail: 'Camera stream is not HTTP/HLS' });
+  }
+  try {
+    const upstream = await fetchWithTimeout(cam.rtsp_url, 8000);
+    if (!upstream.ok) {
+      return res.status(502).json({ detail: `Upstream HLS HTTP ${upstream.status}` });
+    }
+    const text = await upstream.text();
+    const rewritten = rewriteM3u8(text, upstream.url || cam.rtsp_url, cam.id);
+    res.set('Content-Type', 'application/vnd.apple.mpegurl');
+    res.set('Cache-Control', 'no-store, max-age=0');
+    return res.send(rewritten);
+  } catch (err) {
+    return res.status(502).json({ detail: err.message || 'Could not reach HLS upstream' });
+  }
+});
+
+api.get('/cameras/:cameraId/hls/seg', requireAuth, async (req, res) => {
+  const cam = cameras.get(req.params.cameraId);
+  if (!cam) return res.status(404).json({ detail: 'Camera not found' });
+  const raw = String(req.query.u || '');
+  let target;
+  let camOrigin;
+  try {
+    target = new URL(raw);
+    camOrigin = new URL(cam.rtsp_url);
+  } catch {
+    return res.status(400).json({ detail: 'Invalid HLS segment URL' });
+  }
+  if (!['http:', 'https:'].includes(target.protocol) || target.hostname !== camOrigin.hostname) {
+    return res.status(403).json({ detail: 'Segment host must match camera stream host' });
+  }
+  try {
+    const upstream = await fetchWithTimeout(target.toString(), 8000);
+    if (!upstream.ok) {
+      return res.status(502).json({ detail: `Upstream segment HTTP ${upstream.status}` });
+    }
+    const ct = upstream.headers.get('content-type') || '';
+    if (/mpegurl/i.test(ct) || /\.m3u8(\?|$)/i.test(target.pathname)) {
+      const text = await upstream.text();
+      res.set('Content-Type', 'application/vnd.apple.mpegurl');
+      res.set('Cache-Control', 'no-store, max-age=0');
+      return res.send(rewriteM3u8(text, upstream.url || target.toString(), cam.id));
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.set('Content-Type', ct || 'video/mp2t');
+    res.set('Cache-Control', 'no-store, max-age=0');
+    return res.send(buf);
+  } catch (err) {
+    return res.status(502).json({ detail: err.message || 'Could not fetch HLS segment' });
+  }
 });
 
 api.get('/cameras/:cameraId/now', requireAuth, (req, res) => {
@@ -1200,11 +1302,12 @@ api.get('/frames/:name', requireAuth, async (req, res) => {
   const remote = frameThumbSources.get(name);
   if (remote) {
     try {
-      const r = await fetchWithTimeout(remote, 4000);
+      const bustUrl = `${remote}${remote.includes('?') ? '&' : '?'}t=${Date.now()}`;
+      const r = await fetchWithTimeout(bustUrl, 4000);
       if (r.ok) {
         const buf = Buffer.from(await r.arrayBuffer());
         res.set('Content-Type', r.headers.get('content-type') || 'image/jpeg');
-        res.set('Cache-Control', 'private, max-age=60');
+        res.set('Cache-Control', 'no-store, max-age=0');
         return res.send(buf);
       }
     } catch {

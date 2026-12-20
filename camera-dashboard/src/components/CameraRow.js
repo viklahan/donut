@@ -3,12 +3,12 @@ import { AlertTriangle, Camera, CameraOff, Check, ChevronDown, Copy, Plus, Refre
 import { camTitle, ago } from '../util';
 import { fmtDelay, fmtMs, statusOf, view } from '../liveness';
 
-/** Dot + label; `pill` adds the soft fill used inside the preview panel. */
-export function StatusLabel({ k, pill = false }) {
+/** Semantic text status label without decorative dots or pill frames. */
+export function StatusLabel({ k }) {
   const s = statusOf(k);
   return (
-    <span className={`live-label tone-${s.tone}${pill ? ' live-pill' : ''}`}>
-      <span className={`dot dot-${s.tone}${k === 'checking' ? ' dot-pulse' : ''}`} aria-hidden="true" />{s.label}
+    <span className={`live-label tone-${s.tone}`}>
+      {s.label}
     </span>
   );
 }
@@ -58,8 +58,9 @@ function Still({ cam, v, stamp, onRetry }) {
     body = (
       <>
         <img src={`${cam.thumb_url}${cam.thumb_url.includes('?') ? '&' : '?'}t=${stamp}`} alt={`Latest still from ${name}`}
+             referrerPolicy="no-referrer"
              onError={() => setBroken(true)} />
-        {v.thumbAge && <span className="still-chip"><span className={`dot dot-${statusOf(v.key).tone}`} aria-hidden="true" />Captured {v.thumbAge} ago</span>}
+        {v.thumbAge && <span className="still-caption">Captured {v.thumbAge} ago</span>}
       </>
     );
   }
@@ -85,7 +86,7 @@ export default function CameraRow({ cam, added, check, open, onToggle, onRefresh
   const checking = v.key === 'checking';
   const response = checking ? 'Probing…'
     : v.latencyMs != null ? fmtMs(v.latencyMs)
-      : v.streamError ? `Failed · ${v.streamError}` : '—';
+      : v.streamError ? `Failed (${v.streamError})` : '—';
   const details = [
     ['Route', cam.route], ['Location', cam.location || '—'], ['Stream type', v.kind || 'HLS'],
     ['Resolution', v.resolution || (v.checkedAt ? 'Not reported' : '—')],
@@ -99,9 +100,12 @@ export default function CameraRow({ cam, added, check, open, onToggle, onRefresh
       <div className="crow-head">
         <button type="button" className="crow-toggle" aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
           <span className="chev" aria-hidden="true"><ChevronDown size={16} /></span>
-          <span className="crow-name"><strong>{name}</strong><span className="muted"> · {cam.location}</span></span>
+          <span className="crow-name">
+            <strong>{name}</strong>
+            {cam.location && <span className="muted">{cam.location}</span>}
+          </span>
         </button>
-        <span className="route-tag">{cam.route}</span>
+        <span className="route-code">{cam.route}</span>
         <span className="crow-status"><StatusLabel k={v.key} /></span>
         {added
           ? <span className="crow-added tone-good"><Check size={14} aria-hidden="true" />Added</span>
@@ -113,7 +117,7 @@ export default function CameraRow({ cam, added, check, open, onToggle, onRefresh
           <Still cam={cam} v={v} stamp={v.checkedAt || 'none'} onRetry={onRefresh} />
           <div className="crow-info">
             <div role="status" aria-live="polite" className="verdict">
-              <StatusLabel k={v.key} pill />
+              <StatusLabel k={v.key} />
               <span className="verdict-why">{v.reason}</span>
             </div>
             <dl className="crow-dl">
@@ -132,7 +136,7 @@ export default function CameraRow({ cam, added, check, open, onToggle, onRefresh
                 {checking ? 'Checking…' : 'Refresh check'}
               </button>
               {added
-                ? <span className="added-pill"><Check size={14} aria-hidden="true" />Added to your cameras</span>
+                ? <span className="live-label tone-good"><Check size={14} aria-hidden="true" />Added to your cameras</span>
                 : <button type="button" className="btn btn-sm btn-primary" onClick={onAdd} disabled={busy}>
                     <Plus size={14} aria-hidden="true" />Add camera</button>}
             </div>

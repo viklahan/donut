@@ -27,7 +27,7 @@ export function SignalPanel({ signal }) {
       <div className="tele-head">
         <h3 id="sig-h">Signal</h3>
         <span className={`tele-state tele-${signal?.state || 'connecting'}`}>
-          {live ? 'WebRTC · live' : signal?.state === 'failed' ? 'Disconnected' : 'Connecting'}
+          {live ? 'WebRTC live' : signal?.state === 'failed' ? 'Disconnected' : 'Connecting'}
         </span>
       </div>
       <div className="tele-big">
@@ -56,23 +56,95 @@ export function SignalPanel({ signal }) {
   );
 }
 
-/** For HLS sources: the delay is set by the source's segments, not by Donut. */
-export function HlsPanel({ delay }) {
+/** 60 s of HLS live latency in seconds as a sparkline. */
+function hlsSparkPoints(history, w = 240, h = 44) {
+  const vals = (history || []).map((s) => s?.latencySec ?? null);
+  const known = vals.filter((v) => v != null);
+  if (known.length < 2) return null;
+  const top = Math.max(5, ...known) * 1.15;
+  const step = w / (HISTORY - 1);
+  const off = HISTORY - vals.length;
+  return vals
+    .map((v, i) => (v == null ? null : `${((off + i) * step).toFixed(1)},${(h - (v / top) * h).toFixed(1)}`))
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** For HLS sources: displays real measured browser playback stats when streaming live, falling back to segment estimate. */
+export function HlsPanel({ delay, signal }) {
+  const s = signal?.stats;
+  const state = signal?.state || 'idle';
+  const live = state === 'live' || state === 'buffering';
+  const pts = live ? hlsSparkPoints(signal?.history || []) : null;
   const text = fmtDelay(delay);
+
+  const stateLabel =
+    state === 'live'
+      ? 'HLS live video'
+      : state === 'buffering'
+        ? 'HLS buffering'
+        : state === 'connecting'
+          ? 'HLS connecting'
+          : state === 'fallback'
+            ? 'Snapshot fallback'
+            : 'HLS stream';
+
+  const stateClass =
+    state === 'live'
+      ? 'tele-live'
+      : state === 'fallback'
+        ? 'tele-warn'
+        : '';
+
+  const headlineNum =
+    live && s?.latencySec != null
+      ? s.latencySec.toFixed(1)
+      : delay
+        ? `${Math.round(delay.min)}–${delay.typical}`
+        : '—';
+
   return (
     <section className="tele" aria-labelledby="sig-h">
       <div className="tele-head">
-        <h3 id="sig-h">Signal</h3>
-        <span className="tele-state tele-warn">HLS · delayed</span>
+        <h3 id="sig-h">Stream</h3>
+        <span className={`tele-state ${stateClass}`}>{stateLabel}</span>
       </div>
-      <div className="tele-big tone-warn">
-        <span className="tele-num">{delay ? `${Math.round(delay.min)}–${delay.typical}` : '—'}</span><span className="tele-unit">s</span>
+      <div className={`tele-big${state === 'fallback' ? ' tone-warn' : ''}`}>
+        <span className="tele-num">{headlineNum}</span>
+        <span className="tele-unit">s</span>
       </div>
-      <p className="tele-cap">{text || 'Checking the stream…'}</p>
+      <p className="tele-cap">
+        {live && s?.latencySec != null
+          ? 'Measured delay behind live edge'
+          : text || (state === 'connecting' ? 'Connecting to HLS playlist…' : 'HLS segment delay')}
+      </p>
+      {live && (
+        <svg
+          className="spark"
+          viewBox="0 0 240 44"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="HLS live latency over the last 60 seconds"
+        >
+          {pts && <polyline points={pts} />}
+        </svg>
+      )}
+      {live && s && (
+        <dl className="tele-grid">
+          <div><dt>Picture</dt><dd>{s.width && s.height ? `${s.width}×${s.height}` : '—'}</dd></div>
+          <div><dt>Frame rate</dt><dd>{s.fps != null ? `${s.fps} fps` : '—'}</dd></div>
+          <div><dt>Bitrate</dt><dd>{s.kbps != null ? `${(s.kbps / 1000).toFixed(1)} Mb/s` : '—'}</dd></div>
+          <div><dt>Buffer ahead</dt><dd>{s.bufferSec != null ? `${s.bufferSec.toFixed(1)} s` : '—'}</dd></div>
+          <div><dt>Segment size</dt><dd>{s.targetDuration != null ? `${s.targetDuration} s` : delay?.target ? `${delay.target} s` : '—'}</dd></div>
+          <div><dt>Dropped</dt><dd className={s.dropped ? 'tone-warn' : ''}>{s.dropped ?? '—'}</dd></div>
+        </dl>
+      )}
       <p className="tele-note">
-        {delay
-          ? `This source publishes ${delay.target} s segments. A player can’t show a segment until it’s finished, and most start three segments back. It’s a public feed; Donut can’t make it faster.`
-          : 'HLS sources run seconds behind by design. Bench cameras on RTSP play live.'}
+        {state === 'fallback'
+          ? 'Live video could not connect from this network; refreshing JPEG stills every 10 seconds.'
+          : s?.targetDuration || delay?.target
+            ? `Streaming live H.264 video in ${s?.targetDuration || delay.target} s HLS segments directly in your browser.`
+            : 'Streaming live HLS video directly in your browser. RTSP bench cameras use WebRTC.'}
       </p>
     </section>
   );
