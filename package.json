@@ -1,0 +1,18 @@
+{
+  "name": "donut-camera-analytics",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "camera-dashboard"
+  ],
+  "scripts": {
+    "dev": "sh -c 'if [ ! -f camera-dashboard/build/index.html ]; then DISABLE_ESLINT_PLUGIN=true CI=false npm --prefix camera-dashboard run build; fi && node server.js'",
+    "build": "DISABLE_ESLINT_PLUGIN=true CI=false npm --prefix camera-dashboard run build",
+    "start": "node server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2"
+  }
+}
