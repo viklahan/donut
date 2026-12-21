@@ -1317,15 +1317,15 @@ api.get('/frames/:name', requireAuth, async (req, res) => {
 
   const label = name.replace(/\.jpg$/i, '').toUpperCase();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-    <rect width="640" height="360" fill="#11161d"/>
-    <path d="M0 240 L640 240 L640 360 L0 360 Z" fill="#1b232e"/>
-    <line x1="180" y1="360" x2="290" y2="240" stroke="#475569" stroke-width="3" stroke-dasharray="14 12"/>
-    <line x1="460" y1="360" x2="350" y2="240" stroke="#475569" stroke-width="3" stroke-dasharray="14 12"/>
-    <rect x="210" y="255" width="72" height="44" rx="4" fill="none" stroke="#38bdf8" stroke-width="2"/>
-    <text x="214" y="250" fill="#38bdf8" font-family="monospace" font-size="12">car 92%</text>
-    <rect x="358" y="246" width="88" height="52" rx="4" fill="none" stroke="#22c55e" stroke-width="2"/>
-    <text x="362" y="241" fill="#22c55e" font-family="monospace" font-size="12">truck 88%</text>
-    <text x="20" y="34" fill="#cbd5e1" font-family="monospace" font-size="14">${label}</text>
+    <rect width="640" height="360" fill="#17120f"/>
+    <path d="M0 240 L640 240 L640 360 L0 360 Z" fill="#211a16"/>
+    <line x1="180" y1="360" x2="290" y2="240" stroke="#54443a" stroke-width="3" stroke-dasharray="14 12"/>
+    <line x1="460" y1="360" x2="350" y2="240" stroke="#54443a" stroke-width="3" stroke-dasharray="14 12"/>
+    <rect x="210" y="255" width="72" height="44" rx="4" fill="none" stroke="#ff9ec0" stroke-width="2"/>
+    <text x="214" y="250" fill="#ff9ec0" font-family="monospace" font-size="12">car 92%</text>
+    <rect x="358" y="246" width="88" height="52" rx="4" fill="none" stroke="#f6ece2" stroke-width="2"/>
+    <text x="362" y="241" fill="#f6ece2" font-family="monospace" font-size="12">truck 88%</text>
+    <text x="20" y="34" fill="#b9a99c" font-family="monospace" font-size="14">${label}</text>
   </svg>`;
   res.set('Content-Type', 'image/svg+xml');
   res.set('Cache-Control', 'private, max-age=60');

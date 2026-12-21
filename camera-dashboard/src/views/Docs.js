@@ -99,6 +99,33 @@ export default function Docs() {
                 <strong>Tune analyzer thresholds:</strong> Open <strong>Analyzer settings</strong> from the sidebar footer to set vehicle thresholds for heavy traffic and traffic jams, confidence cutoff, and capture interval.
               </li>
             </ol>
+
+            <aside className="callout-dashed" aria-label="Built versus planned platform capabilities">
+              <div className="callout-head">
+                <span className="callout-label">BUILT VS PLANNED</span>
+                <span className="muted small mono">Donut Platform Scope</span>
+              </div>
+              <div className="callout-grid">
+                <div className="callout-col">
+                  <h3>Built and live today</h3>
+                  <ul className="callout-list">
+                    <li>Direct HLS, same-origin server relay, and 30 fps motion fallback playback</li>
+                    <li>In-browser TensorFlow.js COCO-SSD bounding boxes and 60s DVR scrubbing</li>
+                    <li>Multi-camera 1+3, 2x2, and 1x1 live wall with PNG snapshot export</li>
+                    <li>Google Sign-In, scoped API keys, interactive Fresno schematic, and review queue</li>
+                  </ul>
+                </div>
+                <div className="callout-col">
+                  <h3>Planned next</h3>
+                  <ul className="callout-list">
+                    <li>Multi-node Jetson TensorRT fleet auto-enrollment and model push</li>
+                    <li>Automated license-plate and face privacy redaction at the edge</li>
+                    <li>Signed webhook dispatchers for Slack, PagerDuty, and TMC incident feeds</li>
+                    <li>Long-term BigQuery / Parquet traffic volume exports</li>
+                  </ul>
+                </div>
+              </div>
+            </aside>
           </section>
 
           <section id="doc-architecture" className="docs-section">

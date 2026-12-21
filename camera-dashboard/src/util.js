@@ -14,6 +14,30 @@ export function camTitle(cam) {
   return `${route} ${rest}`;
 }
 
+/** "FRE-5-AT MANNING AVE" -> { code: "I-5", num: "5", kind: "interstate" } */
+export function camRoute(cam) {
+  const fromField = typeof cam?.route === 'string' ? cam.route.trim() : '';
+  const fromName = /^[A-Z]{3}-(\d+)-/.exec(cam?.name || '');
+  const fromDesc = /\b(I|SR)-(\d+)\b/i.exec(cam?.description || '');
+  if (fromField) {
+    const m = /^(I|SR|US)-?(\d+)$/i.exec(fromField);
+    if (m) {
+      const kind = m[1].toUpperCase() === 'I' ? 'interstate' : 'state';
+      return { code: `${m[1].toUpperCase()}-${m[2]}`, num: m[2], kind };
+    }
+  }
+  if (fromName) {
+    const n = fromName[1];
+    const kind = INTERSTATES.has(n) ? 'interstate' : 'state';
+    return { code: kind === 'interstate' ? `I-${n}` : `SR-${n}`, num: n, kind };
+  }
+  if (fromDesc) {
+    const kind = fromDesc[1].toUpperCase() === 'I' ? 'interstate' : 'state';
+    return { code: `${fromDesc[1].toUpperCase()}-${fromDesc[2]}`, num: fromDesc[2], kind };
+  }
+  return null;
+}
+
 export function camSubtitle(cam) {
   if (!cam) return '';
   return cam.description || cam.location || '';

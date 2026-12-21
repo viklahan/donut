@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@tensorflow-models/coco-ssd": "^2.2.3",
+    "@tensorflow/tfjs": "^4.22.0",
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
     "firebase": "^13.5.1",

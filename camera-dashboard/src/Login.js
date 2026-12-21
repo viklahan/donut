@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Radio, Layers, KeyRound } from 'lucide-react';
 import { signInWithGoogle } from './firebase';
+import DonutOpticLogo from './components/DonutOpticLogo';
 
 export default function Login({ onSignedIn, notice }) {
   const [busy, setBusy] = useState(false);
@@ -32,9 +33,7 @@ export default function Login({ onSignedIn, notice }) {
       <div className="auth-grid">
         <section className="auth-hero" aria-labelledby="auth-heading">
           <div className="brand brand-lg">
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-              <circle cx="14" cy="14" r="9.5" fill="none" stroke="currentColor" strokeWidth="6" />
-            </svg>
+            <DonutOpticLogo size={34} />
             <span>Donut</span>
           </div>
           <h1 id="auth-heading">Traffic camera analytics built for live operations</h1>

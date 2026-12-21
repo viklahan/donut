@@ -18,7 +18,9 @@ import { api, AuthError } from './api';
 import { signOutGoogle, subscribeAuth, syncUserProfile } from './firebase';
 import ErrorBoundary from './components/ErrorBoundary';
 import Login from './Login';
-import { initials, runStateLabel } from './util';
+import { camRoute, initials, runStateLabel } from './util';
+import RouteShield from './components/RouteShield';
+import DonutOpticLogo from './components/DonutOpticLogo';
 import Overview from './views/Overview';
 import Wall from './views/Wall';
 import Alerts from './views/Alerts';
@@ -161,6 +163,7 @@ function Shell({ me, fbUser, onSignedOut }) {
   const [toast, setToast] = useState('');
   const [panelOpen, setPanelOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [routeFilter, setRouteFilter] = useState('');
   const [now, setNow] = useState(Date.now());
   const toastTimer = useRef();
 
@@ -232,6 +235,15 @@ function Shell({ me, fbUser, onSignedOut }) {
     }
   }, [run, notify, refresh]);
 
+  const uniqueRoutes = useMemo(() => {
+    const map = new Map();
+    cameras.forEach((c) => {
+      const r = camRoute(c);
+      if (r && !map.has(r.code)) map.set(r.code, r);
+    });
+    return [...map.values()].slice(0, 4);
+  }, [cameras]);
+
   const ctx = useMemo(() => ({
     me,
     fbUser,
@@ -245,7 +257,9 @@ function Shell({ me, fbUser, onSignedOut }) {
     notify,
     triggerNow,
     setSettings,
-  }), [me, fbUser, cameras, stats, settings, reviewTotal, now, refresh, run, notify, triggerNow]);
+    routeFilter,
+    setRouteFilter,
+  }), [me, fbUser, cameras, stats, settings, reviewTotal, now, refresh, run, notify, triggerNow, routeFilter]);
 
   const counts = { alerts: stats?.open_alerts || 0, review: reviewTotal || 0 };
   const View = {
@@ -277,9 +291,7 @@ function Shell({ me, fbUser, onSignedOut }) {
       <aside className={`sidebar${navOpen ? ' open' : ''}`} aria-label="Workspace navigation">
         <div className="sidebar-head">
           <a href="#/overview" className="brand" aria-label="Donut home">
-            <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
-              <circle cx="14" cy="14" r="9.5" fill="none" stroke="currentColor" strokeWidth="6" />
-            </svg>
+            <DonutOpticLogo size={28} />
             <span>Donut</span>
           </a>
           <button
@@ -389,6 +401,28 @@ function Shell({ me, fbUser, onSignedOut }) {
             </div>
 
             <div className="topbar-end">
+              {uniqueRoutes.length > 0 && (
+                <div className="shield-bar" role="group" aria-label="Filter by highway corridor">
+                  {uniqueRoutes.map((rt) => {
+                    const active = routeFilter === rt.code;
+                    return (
+                      <button
+                        key={rt.code}
+                        type="button"
+                        className={`shield-btn${active ? ' on' : ''}`}
+                        aria-pressed={active}
+                        title={active ? `Clear ${rt.code} filter` : `Focus ${rt.code} corridor`}
+                        onClick={() => {
+                          setRouteFilter(active ? '' : rt.code);
+                          if (route !== 'overview') window.location.hash = '#/overview';
+                        }}
+                      >
+                        <RouteShield route={rt} size="md" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <button
                 type="button"
                 className="btn btn-primary btn-sm"

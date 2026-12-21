@@ -74,26 +74,29 @@ function hlsSparkPoints(history, w = 240, h = 44) {
 export function HlsPanel({ delay, signal }) {
   const s = signal?.stats;
   const state = signal?.state || 'idle';
-  const live = state === 'live' || state === 'buffering';
+  const tier = signal?.tier || 'hls-direct';
+  const live = state === 'live' || state === 'buffering' || tier === 'motion-fallback';
   const pts = live ? hlsSparkPoints(signal?.history || []) : null;
   const text = fmtDelay(delay);
 
   const stateLabel =
-    state === 'live'
-      ? 'HLS live video'
-      : state === 'buffering'
-        ? 'HLS buffering'
-        : state === 'connecting'
-          ? 'HLS connecting'
-          : state === 'fallback'
-            ? 'Snapshot fallback'
-            : 'HLS stream';
+    tier === 'motion-fallback'
+      ? 'Motion fallback'
+      : tier === 'hls-relay' && state === 'live'
+        ? 'HLS server relay'
+        : state === 'live'
+          ? 'Direct HLS live'
+          : state === 'buffering'
+            ? 'HLS buffering'
+            : state === 'connecting'
+              ? 'Connecting'
+              : 'HLS stream';
 
   const stateClass =
-    state === 'live'
-      ? 'tele-live'
-      : state === 'fallback'
-        ? 'tele-warn'
+    tier === 'motion-fallback'
+      ? 'tele-warn'
+      : state === 'live'
+        ? 'tele-live'
         : '';
 
   const headlineNum =
@@ -109,14 +112,16 @@ export function HlsPanel({ delay, signal }) {
         <h3 id="sig-h">Stream</h3>
         <span className={`tele-state ${stateClass}`}>{stateLabel}</span>
       </div>
-      <div className={`tele-big${state === 'fallback' ? ' tone-warn' : ''}`}>
+      <div className={`tele-big${tier === 'motion-fallback' ? ' tone-warn' : ''}`}>
         <span className="tele-num">{headlineNum}</span>
         <span className="tele-unit">s</span>
       </div>
       <p className="tele-cap">
-        {live && s?.latencySec != null
-          ? 'Measured delay behind live edge'
-          : text || (state === 'connecting' ? 'Connecting to HLS playlist…' : 'HLS segment delay')}
+        {tier === 'motion-fallback'
+          ? 'Upstream HLS unreachable · Motion telemetry active'
+          : live && s?.latencySec != null
+            ? 'Measured delay behind live edge'
+            : text || (state === 'connecting' ? 'Connecting to HLS playlist…' : 'HLS segment delay')}
       </p>
       {live && (
         <svg
@@ -124,7 +129,7 @@ export function HlsPanel({ delay, signal }) {
           viewBox="0 0 240 44"
           preserveAspectRatio="none"
           role="img"
-          aria-label="HLS live latency over the last 60 seconds"
+          aria-label="Stream latency over the last 60 seconds"
         >
           {pts && <polyline points={pts} />}
         </svg>
@@ -134,16 +139,16 @@ export function HlsPanel({ delay, signal }) {
           <div><dt>Picture</dt><dd>{s.width && s.height ? `${s.width}×${s.height}` : '—'}</dd></div>
           <div><dt>Frame rate</dt><dd>{s.fps != null ? `${s.fps} fps` : '—'}</dd></div>
           <div><dt>Bitrate</dt><dd>{s.kbps != null ? `${(s.kbps / 1000).toFixed(1)} Mb/s` : '—'}</dd></div>
+          <div><dt>AI tracked</dt><dd>{s.aiCount != null ? `${s.aiCount} obj` : '—'}</dd></div>
           <div><dt>Buffer ahead</dt><dd>{s.bufferSec != null ? `${s.bufferSec.toFixed(1)} s` : '—'}</dd></div>
-          <div><dt>Segment size</dt><dd>{s.targetDuration != null ? `${s.targetDuration} s` : delay?.target ? `${delay.target} s` : '—'}</dd></div>
           <div><dt>Dropped</dt><dd className={s.dropped ? 'tone-warn' : ''}>{s.dropped ?? '—'}</dd></div>
         </dl>
       )}
       <p className="tele-note">
-        {state === 'fallback'
-          ? 'Live video could not connect from this network; refreshing JPEG stills every 10 seconds.'
+        {tier === 'motion-fallback'
+          ? 'Direct and server-relayed HLS were blocked by the upstream host. Displaying live-motion telemetry over the latest camera still; click Retry HLS anytime.'
           : s?.targetDuration || delay?.target
-            ? `Streaming live H.264 video in ${s?.targetDuration || delay.target} s HLS segments directly in your browser.`
+            ? `Streaming live H.264 video in ${s?.targetDuration || delay.target} s HLS segments with real-time browser AI bounding boxes.`
             : 'Streaming live HLS video directly in your browser. RTSP bench cameras use WebRTC.'}
       </p>
     </section>
